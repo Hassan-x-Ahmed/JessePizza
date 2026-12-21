@@ -13,6 +13,7 @@ Engineering handoff from the frontend (Hassan) to the backend (Safeer).
 
 - **Implemented** means present in the code at `d43b762`.
 - **Required** means needed for the frontend tickets now in progress.
+- **Illustrative prices:** every USD amount in the examples below is a made-up value chosen to show the arithmetic. None is a Jessie's Pizza price. Real prices come from the owner (BE-01).
 - **Proposed** endpoints, fields and tables do not exist yet. They are suggestions for discussion, not a contract. Change them freely, then record what you actually built (section 6).
 
 ---
@@ -283,6 +284,8 @@ ALTER TABLE dishes
 UPDATE dishes SET is_listed = FALSE WHERE id BETWEEN 1 AND 8;
 ```
 
+**Category names (frontend dependency).** The homepage has Pizza, Wings and Hoagies cards. Each selects every menu category whose name contains "pizza", "wing" or "hoagie" (any case). Please make sure the approved categories contain those words, e.g. "Pizza", "Wings", "Hoagies – Hot". If one is missing, the frontend says the category isn't on the online menu yet.
+
 `is_listed = FALSE` hides a dish from the menu. `is_available = FALSE` keeps it visible as sold out. They mean different things.
 
 **Safe migration**
@@ -306,14 +309,14 @@ Proposed `GET /api/menu` row (additive fields only):
   "name": "White Pizza",
   "category": "Pizza",
   "category_id": 2,
-  "price": "0.00",
+  "price": "12.00",
   "description": "Description approved by the owner.",
   "is_available": 1,
   "sort_order": 10
 }
 ```
 
-Example values only, not real prices.
+Illustrative values only, not real prices.
 
 | | |
 |---|---|
@@ -348,14 +351,14 @@ Existing orders keep `PKR`, so history stays correct. Keep DECIMAL(10,2) for sto
 |---|---|
 | Affected endpoints | `GET /api/menu`, `GET /api/menu/:id`, `POST /api/orders`, `GET /api/orders` |
 
-Proposed menu row and order response (additive):
+Proposed menu row and order response (additive; illustrative prices):
 
 ```json
-{ "id": 9, "name": "White Pizza", "price": "0.00", "currency": "USD", "is_available": 1 }
+{ "id": 9, "name": "White Pizza", "price": "12.00", "currency": "USD", "is_available": 1 }
 ```
 
 ```json
-{ "orderId": 42, "message": "Order #42 placed!", "total_amount": 0, "currency": "USD" }
+{ "orderId": 42, "message": "Order #42 placed!", "total_amount": 12, "currency": "USD" }
 ```
 
 | | |
@@ -398,6 +401,7 @@ Proposed fields:
 | | |
 |---|---|
 | Format | WebP (JPEG acceptable). 4:3 landscape, 1200 × 900 px source, under about 200 KB. A second 600 px width is welcome for phones. |
+| Frontend handling (implemented in 02A) | Absolute `https://` URLs are used as given; paths starting with `/` are loaded from the API origin (e.g. `http://localhost:4000/images/...`). Anything else, including `data:` URLs, is ignored and a placeholder is shown. |
 | Storage | Store image **files** outside the database: served statically by Express (e.g. `server/public/images/dishes/`) or by an object store or CDN later. The database stores only the path or URL. **No base64 in API JSON.** |
 | Validation | `image_url` is a relative path starting with `/` or an `https://` URL. When `image_url` is set, `image_alt` is required. |
 | Content | Only photos the restaurant has supplied or approved. Never infer the dish from the file name; the database row decides. |
@@ -436,22 +440,22 @@ Rules:
 - `dishes.price` stays in the API as the lowest available variant price ("from" price), so the current frontend keeps working.
 - `requires_variant` is `true` when a dish has more than one variant.
 
-Proposed `GET /api/menu` row (example values):
+Proposed `GET /api/menu` row (illustrative values, not real prices; `price` is the lowest available variant):
 
 ```json
 {
   "id": 9,
   "name": "White Pizza",
   "category": "Pizza",
-  "price": "0.00",
+  "price": "12.00",
   "currency": "USD",
   "is_available": 1,
   "requires_variant": true,
   "variants": [
-    { "id": 31, "name": "Small 13-inch", "price": "0.00", "is_available": 1, "is_default": true },
-    { "id": 32, "name": "Large 16-inch", "price": "0.00", "is_available": 1, "is_default": false },
-    { "id": 33, "name": "Half Tray", "price": "0.00", "is_available": 1, "is_default": false },
-    { "id": 34, "name": "Full Tray", "price": "0.00", "is_available": 0, "is_default": false }
+    { "id": 31, "name": "Small 13-inch", "price": "12.00", "is_available": 1, "is_default": true },
+    { "id": 32, "name": "Large 16-inch", "price": "16.00", "is_available": 1, "is_default": false },
+    { "id": 33, "name": "Half Tray", "price": "22.00", "is_available": 1, "is_default": false },
+    { "id": 34, "name": "Full Tray", "price": "38.00", "is_available": 0, "is_default": false }
   ]
 }
 ```
@@ -517,7 +521,7 @@ CREATE TABLE option_variant_prices (
 );
 ```
 
-Proposed addition to a menu row (example values):
+Proposed addition to a menu row (illustrative values; a free choice such as sauce legitimately has `"price_delta": "0.00"`):
 
 ```json
 {
@@ -540,7 +544,7 @@ Proposed addition to a menu row (example values):
       "min_select": 0,
       "max_select": 5,
       "options": [
-        { "id": 31, "name": "Example topping", "price_delta": "0.00", "is_available": 1, "is_default": false }
+        { "id": 31, "name": "Example topping", "price_delta": "1.50", "is_available": 1, "is_default": false }
       ]
     }
   ]
@@ -611,22 +615,22 @@ Proposed request, `POST /api/v2/orders`:
       "instructions": "Well done"
     }
   ],
-  "expected_total": "0.00"
+  "expected_total": "17.50"
 }
 ```
 
 `pickup` is `{"type": "asap"}` or `{"type": "scheduled", "at": "2026-12-30T18:30:00-05:00"}`.
 
-Proposed response `201`:
+Proposed response `201` (illustrative: Large 16.00 + sweet sauce 0.00 + topping 1.50 = 17.50; tax 0.00 until the rate is confirmed, see below):
 
 ```json
 {
   "orderId": 42,
   "status": "pending",
   "currency": "USD",
-  "subtotal_amount": "0.00",
+  "subtotal_amount": "17.50",
   "tax_amount": "0.00",
-  "total_amount": "0.00",
+  "total_amount": "17.50",
   "pickup_at": "2026-12-30T23:30:00Z",
   "items": [
     {
@@ -634,11 +638,12 @@ Proposed response `201`:
       "dish_name_snapshot": "White Pizza",
       "variant_id": 32,
       "variant_name_snapshot": "Large 16-inch",
-      "unit_price": "0.00",
+      "unit_price": "17.50",
       "quantity": 1,
-      "line_total": "0.00",
+      "line_total": "17.50",
       "options": [
-        { "group_name_snapshot": "Sauce", "option_name_snapshot": "Sweet sauce", "price_delta": "0.00" }
+        { "group_name_snapshot": "Sauce", "option_name_snapshot": "Sweet sauce", "price_delta": "0.00" },
+        { "group_name_snapshot": "Extra toppings", "option_name_snapshot": "Example topping", "price_delta": "1.50" }
       ]
     }
   ]

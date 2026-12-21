@@ -1,50 +1,13 @@
-import { useEffect, useRef } from 'react'
+import { useRef } from 'react'
 import { navLinks, restaurant } from '../../config/restaurant.js'
+import { useModalDialog } from '../../hooks/useModalDialog.js'
 import { CloseIcon, PhoneIcon, PinIcon } from '../common/icons.jsx'
-
-const focusable = 'a[href], button:not([disabled])'
 
 // Slide-in navigation for small screens. While open it traps focus, closes on
 // Escape or backdrop click, locks page scrolling and returns focus on close.
 export default function MobileMenu({ open, onClose, activeId }) {
   const panelRef = useRef(null)
-
-  useEffect(() => {
-    if (!open) return undefined
-
-    const panel = panelRef.current
-    const previousFocus = document.activeElement
-    const root = document.documentElement
-    const previousOverflow = root.style.overflow
-    root.style.overflow = 'hidden'
-    panel.querySelector(focusable)?.focus()
-
-    function onKeyDown(event) {
-      if (event.key === 'Escape') {
-        onClose()
-        return
-      }
-      if (event.key !== 'Tab') return
-
-      const items = panel.querySelectorAll(focusable)
-      const first = items[0]
-      const last = items[items.length - 1]
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault()
-        last.focus()
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault()
-        first.focus()
-      }
-    }
-
-    document.addEventListener('keydown', onKeyDown)
-    return () => {
-      document.removeEventListener('keydown', onKeyDown)
-      root.style.overflow = previousOverflow
-      previousFocus?.focus?.()
-    }
-  }, [open, onClose])
+  useModalDialog(open, onClose, panelRef)
 
   return (
     <div className={`fixed inset-0 z-50 lg:hidden ${open ? '' : 'pointer-events-none'}`}>

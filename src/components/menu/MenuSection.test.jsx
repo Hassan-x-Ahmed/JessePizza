@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import App from '../../App.jsx'
+import CartProvider from '../../context/CartProvider.jsx'
 import MenuSection from './MenuSection.jsx'
 
 // Test fixtures only. Shaped like the backend's GET /api/menu rows.
@@ -17,7 +18,11 @@ function json(body, status = 200) {
 
 function Harness() {
   const [filter, setFilter] = useState({ category: null, keyword: null, query: '' })
-  return <MenuSection filter={filter} onFilterChange={setFilter} />
+  return (
+    <CartProvider>
+      <MenuSection filter={filter} onFilterChange={setFilter} />
+    </CartProvider>
+  )
 }
 
 const dishNames = () => screen.queryAllByRole('article').map((card) => card.getAttribute('aria-label'))
@@ -41,7 +46,7 @@ describe('MenuSection', () => {
     vi.stubGlobal('fetch', vi.fn(() => json(rows)))
     render(<Harness />)
     const card = await screen.findByRole('article', { name: 'Fixture Garlic Bread' })
-    expect(within(card).getByText('Sold out')).toBeTruthy()
+    expect(within(card).getAllByText('Sold out').length).toBeGreaterThan(0)
   })
 
   it('builds category filters from the data and filters without another request', async () => {
@@ -129,5 +134,15 @@ describe('Homepage category cards', () => {
 
     expect(screen.getByText(/Wings aren’t on the online menu yet/)).toBeTruthy()
     expect(dishNames()).toHaveLength(3)
+  })
+
+  it('opens product details from a card and disables sold-out dishes', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => json(rows)))
+    render(<Harness />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Details: Fixture Margherita' }))
+    expect(screen.getByRole('dialog', { name: 'Fixture Margherita' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Fixture Garlic Bread is sold out' }).disabled).toBe(true)
   })
 })

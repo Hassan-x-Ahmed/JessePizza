@@ -25,5 +25,12 @@ export function useMenu() {
     setAttempt((count) => count + 1)
   }, [])
 
-  return { ...state, retry }
+  // Accepts a menu fetched elsewhere (checkout re-reads it before ordering),
+  // so the cards show the same prices and availability as the cart.
+  const update = useCallback(
+    ({ dishes, skipped }) => setState({ status: dishes.length ? 'ready' : 'empty', dishes, skipped, error: null }),
+    [],
+  )
+
+  return { ...state, retry, update }
 }

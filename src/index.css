@@ -161,6 +161,13 @@
     transition:
       top var(--header-speed) var(--ease-out-soft),
       transform var(--header-speed) var(--ease-out-soft);
+
+    /* Keeps the link at least 44px tall when the compact header scales it to 0.85. */
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -0.3rem 0;
+    }
   }
 
   .wordmark {
@@ -265,5 +272,52 @@
   .motion-ok .menu-card {
     animation: rise-in 350ms var(--ease-out-soft) both;
     animation-delay: var(--delay, 0ms);
+  }
+}
+
+/* Product customization: sheet slides up on phones, modal settles on wider screens. */
+@layer components {
+  @keyframes sheet-up {
+    from {
+      transform: translateY(100%);
+    }
+  }
+
+  @keyframes modal-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px) scale(0.98);
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .product-backdrop {
+    animation: fade-in 250ms ease both;
+  }
+
+  .product-sheet {
+    animation: sheet-up 380ms var(--ease-out-soft) both;
+
+    @media (min-width: 48rem) {
+      animation: modal-in 300ms var(--ease-out-soft) both;
+    }
+  }
+}
+
+/* Cart (ticket 03): drawer slides up; the page leaves room for the floating bar. */
+@layer components {
+  .cart-sheet {
+    animation: sheet-up 340ms var(--ease-out-soft) both;
+  }
+
+  @media (width < 64rem) {
+    #top:has([data-cart-bar]) footer {
+      padding-bottom: 5.5rem;
+    }
   }
 }

@@ -1,7 +1,11 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import pizzaDoodle from '../../assets/illustrations/pizza-doodle.svg'
 import { restaurant } from '../../config/restaurant.js'
+import { useCart } from '../../hooks/useCart.js'
 import { useMenu } from '../../hooks/useMenu.js'
+import { selectionFromItem } from '../../utils/customize.js'
+import MobileCart from '../cart/MobileCart.jsx'
+import CheckoutDialog from '../checkout/CheckoutDialog.jsx'
 import Button from '../common/Button.jsx'
 import { ScribbleUnderline } from '../common/icons.jsx'
 import CategoryFilter from './CategoryFilter.jsx'
@@ -9,6 +13,7 @@ import DishCardSkeleton from './DishCardSkeleton.jsx'
 import MenuGrid from './MenuGrid.jsx'
 import MenuMessage from './MenuMessage.jsx'
 import MenuSearch from './MenuSearch.jsx'
+import ProductModal from '../product/ProductModal.jsx'
 import OrderPanel from './OrderPanel.jsx'
 
 const errorText = {
@@ -23,7 +28,33 @@ const normalize = (text) => text.toLowerCase().trim()
 // cards can select categories. `filter.keyword` is a request such as "pizza":
 // every category the database returns whose name contains it is shown.
 export default function MenuSection({ filter, onFilterChange }) {
-  const { status, dishes, skipped, error, retry } = useMenu()
+  const { status, dishes, skipped, error, retry, update } = useMenu()
+  const cart = useCart()
+  const { sync } = cart
+
+  // Re-check the order whenever fresh menu data arrives (prices, sold out).
+  useEffect(() => {
+    if (status === 'ready') sync(dishes)
+  }, [status, dishes, sync])
+
+  // Product dialog: { dishId } to add a dish, or { dishId, line } to edit a cart line.
+  const [dialog, setDialog] = useState(null)
+  const dialogDish = dialog && dishes.find((dish) => dish.id === dialog.dishId)
+  const editLine = (line) => setDialog({ dishId: line.dishId, line })
+  const [checkoutOpen, setCheckoutOpen] = useState(false)
+  const openCheckout = () => setCheckoutOpen(true)
+  // After an order, close checkout and put the visitor back at the menu.
+  function backToMenu() {
+    setCheckoutOpen(false)
+    setTimeout(() => {
+      document.getElementById('menu')?.scrollIntoView?.()
+      document.getElementById('menu-heading')?.focus()
+    })
+  }
+  const orderedIds = useMemo(
+    () => new Set(cart.lines.filter((line) => line.status === 'ok').map((line) => line.dishId)),
+    [cart.lines],
+  )
 
   const categories = useMemo(() => [...new Set(dishes.map((dish) => dish.category))], [dishes])
   const requested = filter.keyword ? categories.filter((name) => normalize(name).includes(filter.keyword)) : []
@@ -53,7 +84,7 @@ export default function MenuSection({ filter, onFilterChange }) {
       <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex items-center gap-3 sm:gap-5">
           <div>
-            <h2 id="menu-heading" className="font-display-tight text-section font-black text-accent italic">
+            <h2 id="menu-heading" tabIndex={-1} className="focus:outline-none font-display-tight text-section font-black text-accent italic">
               Our menu
             </h2>
             <ScribbleUnderline className="-mt-1 h-3 w-4/5 text-forest sm:h-4" />
@@ -139,7 +170,14 @@ export default function MenuSection({ filter, onFilterChange }) {
             </MenuMessage>
           )}
 
-          {status === 'ready' && visible.length > 0 && <MenuGrid key={activeLabel} dishes={visible} />}
+          {status === 'ready' && visible.length > 0 && (
+            <MenuGrid
+              key={activeLabel}
+              dishes={visible}
+              orderedIds={orderedIds}
+              onChoose={(dish) => setDialog({ dishId: dish.id })}
+            />
+          )}
 
           {status === 'ready' && skipped > 0 && (
             <p className="mt-6 text-sm text-ink/70">Some dishes couldn’t be shown because their details are incomplete.</p>
@@ -147,9 +185,25 @@ export default function MenuSection({ filter, onFilterChange }) {
         </div>
 
         <div className="hidden lg:block">
-          <OrderPanel />
+          <OrderPanel onEdit={editLine} onCheckout={openCheckout} />
         </div>
       </div>
+      <MobileCart onEdit={editLine} onCheckout={openCheckout} />
+      {checkoutOpen && <CheckoutDialog onClose={() => setCheckoutOpen(false)} onBackToMenu={backToMenu} onMenu={update} />}
+      {dialogDish && (
+        <ProductModal
+          key={dialog.line ? `line-${dialog.line.id}` : `dish-${dialogDish.id}`}
+          dish={dialogDish}
+          onClose={() => setDialog(null)}
+          initial={dialog.line && selectionFromItem(dialog.line)}
+          submitLabel={dialog.line ? 'Update order' : 'Add to order'}
+          isInOrder={cart.hasKey}
+          capabilities={cart.capabilities}
+          onAdd={(item) =>
+            dialog.line ? cart.replace(dialog.line.id, dialogDish, item) : cart.add(dialogDish, item)
+          }
+        />
+      )}
     </section>
   )
 }

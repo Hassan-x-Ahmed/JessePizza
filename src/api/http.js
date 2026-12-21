@@ -19,19 +19,17 @@ export class ApiError extends Error {
   }
 }
 
-export async function getJson(path, { signal } = {}) {
+// Sends one request and returns { status, body }. Never retries.
+async function request(path, init) {
   let response
+  let text
   try {
-    response = await fetch(`${API_BASE}/${path.replace(/^\/+/, '')}`, {
-      headers: { Accept: 'application/json' },
-      signal,
-    })
+    response = await fetch(`${API_BASE}/${path.replace(/^\/+/, '')}`, init)
+    text = await response.text()
   } catch (error) {
     if (error.name === 'AbortError') throw error
     throw new ApiError('Could not reach the server.', { kind: 'network' })
   }
-
-  const text = await response.text()
   let body = null
   if (text) {
     try {
@@ -45,5 +43,20 @@ export async function getJson(path, { signal } = {}) {
     const message = typeof body?.error === 'string' ? body.error : `Request failed with status ${response.status}.`
     throw new ApiError(message, { kind: 'http', status: response.status })
   }
+  return { status: response.status, body }
+}
+
+export async function getJson(path, { signal } = {}) {
+  const { body } = await request(path, { headers: { Accept: 'application/json' }, signal })
   return body
+}
+
+// POST is never retried automatically: the order API has no duplicate protection.
+export function postJson(path, data, { signal } = {}) {
+  return request(path, {
+    method: 'POST',
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+    signal,
+  })
 }

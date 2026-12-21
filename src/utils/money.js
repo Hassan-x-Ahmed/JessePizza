@@ -3,13 +3,14 @@ const MINOR_DIGITS = 2
 const FACTOR = 10 ** MINOR_DIGITS
 
 // Accepts a positive number or decimal string such as "1250.00". Returns null otherwise.
-export function toMinorUnits(value) {
+// With allowZero, 0 is accepted too (free choices such as a sauce).
+export function toMinorUnits(value, { allowZero = false } = {}) {
   let amount
   if (typeof value === 'number') amount = value
   else if (typeof value === 'string' && /^\s*\d+(\.\d+)?\s*$/.test(value)) amount = Number(value)
   else return null
 
-  if (!Number.isFinite(amount) || amount <= 0) return null
+  if (!Number.isFinite(amount) || amount < 0 || (amount === 0 && !allowZero)) return null
   return Math.round(amount * FACTOR)
 }
 

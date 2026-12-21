@@ -16,6 +16,44 @@ export function resolveImageUrl(value) {
   return null
 }
 
+const text = (value) => (typeof value === 'string' ? value.trim() : '')
+const positiveId = (value) => (Number.isInteger(Number(value)) && Number(value) > 0 ? Number(value) : null)
+
+// Sizes (BE-04, proposed). Rows without an id, name or price are dropped.
+export function normalizeVariants(list) {
+  if (!Array.isArray(list)) return []
+  return list
+    .map((raw) => ({
+      id: positiveId(raw?.id),
+      name: text(raw?.name),
+      priceMinor: toMinorUnits(raw?.price),
+      available: isAvailableFlag(raw?.is_available),
+      isDefault: raw?.is_default === true || raw?.is_default === 1,
+    }))
+    .filter((variant) => variant.id && variant.name && variant.priceMinor !== null)
+}
+
+// Option groups (BE-05, proposed). A free option has price_delta "0.00".
+export function normalizeOptionGroups(list) {
+  if (!Array.isArray(list)) return []
+  return list
+    .map((raw) => {
+      const options = (Array.isArray(raw?.options) ? raw.options : [])
+        .map((option) => ({
+          id: positiveId(option?.id),
+          name: text(option?.name),
+          priceDeltaMinor: toMinorUnits(option?.price_delta ?? 0, { allowZero: true }),
+          available: isAvailableFlag(option?.is_available),
+          isDefault: option?.is_default === true || option?.is_default === 1,
+        }))
+        .filter((option) => option.id && option.name && option.priceDeltaMinor !== null)
+      const minSelect = Math.max(0, Number.parseInt(raw?.min_select, 10) || 0)
+      const maxSelect = Math.max(1, Number.parseInt(raw?.max_select, 10) || 1)
+      return { id: positiveId(raw?.id), name: text(raw?.name), minSelect, maxSelect, options }
+    })
+    .filter((group) => group.id && group.name && group.options.length > 0 && group.minSelect <= group.maxSelect)
+}
+
 // Turns one API row into the shape the UI uses, or null if it cannot be shown safely.
 export function normalizeDish(raw) {
   const id = Number(raw?.id)
@@ -37,9 +75,9 @@ export function normalizeDish(raw) {
     available: isAvailableFlag(raw.is_available),
     imageUrl: resolveImageUrl(raw.image_url),
     imageAlt: typeof raw.image_alt === 'string' ? raw.image_alt.trim() : '',
-    // Kept for later tickets (BE-04, BE-05); not used yet.
-    variants: Array.isArray(raw.variants) ? raw.variants : [],
-    optionGroups: Array.isArray(raw.option_groups) ? raw.option_groups : [],
+    // Only present once the backend supplies them (BE-04, BE-05).
+    variants: normalizeVariants(raw.variants),
+    optionGroups: normalizeOptionGroups(raw.option_groups),
   }
 }
 

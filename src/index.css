@@ -1,0 +1,32 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-paper: #fff8ec;
+  --color-ink: #241c18;
+  --color-tomato: #a52b20;
+  --color-basil: #28513b;
+  --color-rule: #e4d7c5;
+  --font-display: Georgia, 'Times New Roman', serif;
+}
+
+@layer base {
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-basil);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+@utility checkerboard {
+  height: 0.75rem;
+  background: repeating-conic-gradient(var(--color-tomato) 0 25%, var(--color-paper) 0 50%) 0 0 / 0.75rem 0.75rem;
+}

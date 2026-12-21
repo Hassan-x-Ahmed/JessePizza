@@ -100,12 +100,14 @@ Response `201`:
 | Behaviour | Transaction. Reads each dish, rejects missing or sold-out dishes, computes the total from database prices, saves name and price snapshots in `order_items`. `quantity` defaults to 1. `item.id` is accepted in place of `dish_id`. The client `total` is ignored. |
 | Status codes | 201; 400 (missing name, empty items, invalid item, sold out); 404 (dish not found); 500 |
 | Frontend compatibility | Compatible with frontend ticket 04. The frontend sends `total` for the course specification; the server total is treated as authoritative. |
+| Frontend status (ticket 04) | Implemented against this route as read in `d43b762`: sends `customer_name` (trimmed, 120 characters at most), `items` as `{ dish_id, quantity }` and `total`; treats only a `201` with a positive integer `orderId` as success and shows `total_amount`; shows the `error` text for `400`, `404` and `500`; treats a lost connection, a timeout (20 seconds) or an unreadable success as "not confirmed" and never retries automatically. Re-reads `GET /api/menu` before sending. **Tested against mocks only; not yet run against this server.** |
 | Required changes | See below. |
 
 Observations:
 
 - `customer_name` longer than 120 characters is not checked before the insert. With MySQL strict mode it becomes a `500`; otherwise it may be silently truncated. **Required:** return `400`.
 - No protection against duplicate submissions. The frontend will never retry automatically, but a double tap or retry by the customer creates two orders (BE-07).
+- **New evidence (21 December 2026): the browser can resend an order by itself.** In a local test with headless Microsoft Edge, a server that received a POST and then dropped the connection without answering received the same POST a second time, from a new connection, after a single `fetch` call. Browsers may resend a request when a connection fails before a response arrives. The frontend cannot prevent this, so a flaky network can create duplicate orders even with a single tap. Server-side de-duplication (BE-07 idempotency) is the only fix.
 - The total is summed with JavaScript floating point. Harmless for whole rupees; fragile for USD cents (BE-02).
 - `total_amount` is a number here but a DECIMAL string in `GET /api/orders`.
 - The same `dish_id` can appear in several lines and is saved as several rows.
@@ -469,6 +471,8 @@ Proposed `GET /api/menu` row (illustrative values, not real prices; `price` is t
 | Frontend dependencies | Size selector in dish cards and the cart. Frontend tickets 02–04 do not need it. |
 | Backward compatibility | Additive. Existing dishes get one default variant from their current price. |
 
+Frontend status (ticket 02B): the frontend already reads `variants` exactly as shown above (`id`, `name`, `price`, `is_available`, `is_default`) and ignores rows with a missing id, name or price. It currently shows the lowest available variant as a "From" price. If `variants` is absent or empty, the dish is treated as a single-price product, as today. Not verified against a real response yet.
+
 ### BE-05 — Product customization
 
 | | |
@@ -559,6 +563,10 @@ Proposed addition to a menu row (illustrative values; a free choice such as sauc
 | Acceptance criteria | A dish without groups returns `"option_groups": []`. Invalid combinations are rejected with a specific code. Server price matches the documented formula. |
 | Frontend dependencies | Customization panel and cart lines. Not needed for tickets 02–04. |
 | Backward compatibility | Additive. |
+
+Frontend status (ticket 02B): the frontend reads `option_groups` as shown above (`id`, `name`, `min_select`, `max_select`, and per option `id`, `name`, `price_delta`, `is_available`, `is_default`). A `min_select` of 1 or more marks a group as required; `max_select` of 1 renders a single choice, higher values render checkboxes up to the limit. Not verified against a real response yet.
+
+**Open question — variant-specific option prices.** The `option_variant_prices` table above has no agreed response shape. Proposal (not implemented on either side): add an optional map to each option, keyed by variant id, for example `"price_delta_by_variant": { "32": "2.00", "33": "3.00" }`, with `price_delta` as the fallback. Until this is agreed, the frontend uses `price_delta` only, so a topping that costs more on a larger size would be under-priced in the preview. Server-side pricing at order time (BE-06) remains the source of truth.
 
 ### BE-06 — Order payload enhancement
 
@@ -664,7 +672,7 @@ Proposed response `201` (illustrative: Large 16.00 + sweet sauce 0.00 + topping 
 | | |
 |---|---|
 | Priority | P1 (duplicate protection could be added to the existing endpoint sooner) |
-| Current behaviour | Transaction and server pricing: good. No duplicate protection, no quantity limit, no name-length check, mixed error detail. |
+| Current behaviour | Transaction and server pricing: good. No duplicate protection, no quantity limit, no name-length check, mixed error detail. Duplicate orders can occur without any customer action, because browsers may resend a POST whose connection failed (see the `POST /api/orders` observations). |
 | Requested behaviour | Safe retries, consistent errors, explicit stale-price handling. |
 | Business justification | A customer who taps twice on a slow connection must not get two pizzas. A price change during checkout must not charge an unseen amount. |
 

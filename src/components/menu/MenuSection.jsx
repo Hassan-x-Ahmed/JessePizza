@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import pizzaDoodle from '../../assets/illustrations/pizza-doodle.svg'
 import { restaurant } from '../../config/restaurant.js'
 import { useCart } from '../../hooks/useCart.js'
@@ -24,9 +24,7 @@ const errorText = {
 
 const normalize = (text) => text.toLowerCase().trim()
 
-// Database-driven menu. Filter state lives in the page so homepage category
-// cards can select categories. `filter.keyword` is a request such as "pizza":
-// every category the database returns whose name contains it is shown.
+// Keep one cart and dialog across all menu sections.
 export default function MenuSection({ filter, onFilterChange }) {
   const { status, dishes, skipped, error, retry, update } = useMenu()
   const cart = useCart()
@@ -56,28 +54,61 @@ export default function MenuSection({ filter, onFilterChange }) {
     [cart.lines],
   )
 
-  const categories = useMemo(() => [...new Set(dishes.map((dish) => dish.category))], [dishes])
-  const requested = filter.keyword ? categories.filter((name) => normalize(name).includes(filter.keyword)) : []
-  // null means every category ("All").
-  const activeCategories = categories.includes(filter.category)
-    ? [filter.category]
-    : requested.length
-      ? requested
-      : null
-  const missingRequest = status === 'ready' && filter.keyword && requested.length === 0
   const query = normalize(filter.query)
+  const groups = useMemo(() => {
+    const sections = new Map()
+    for (const dish of dishes) {
+      if (!normalize(dish.name).includes(query)) continue
+      if (!sections.has(dish.category)) sections.set(dish.category, [])
+      sections.get(dish.category).push(dish)
+    }
+    return Array.from(sections, ([name, items]) => ({ name, items }))
+  }, [dishes, query])
+  const visibleCount = groups.reduce((count, group) => count + group.items.length, 0)
+  const headings = useRef(new Map())
+  const [current, setCurrent] = useState(null)
+  const target = filter.keyword && groups.find(({ name }) =>
+    normalize(name).includes(filter.keyword) ||
+    (filter.keyword === 'pizza' && ['spicy & bbq', 'gourmet & specialty'].includes(normalize(name))),
+  )?.name
+  const missingRequest = status === 'ready' && filter.keyword && !target
 
-  const visible = dishes.filter(
-    (dish) =>
-      (!activeCategories || activeCategories.includes(dish.category)) &&
-      (!query || normalize(dish.name).includes(query)),
-  )
-  const activeLabel = activeCategories ? activeCategories.join(', ') : 'All'
+  function jump(name) {
+    const heading = name ? headings.current.get(name) : document.getElementById('menu-heading')
+    heading?.focus({ preventScroll: true })
+    heading?.scrollIntoView?.({ block: 'start' })
+  }
 
-  const selectCategory = (category) =>
-    onFilterChange((current) => ({ ...current, category: category === 'All' ? null : category, keyword: null }))
-  const setQuery = (value) => onFilterChange((current) => ({ ...current, query: value }))
-  const reset = () => onFilterChange({ category: null, keyword: null, query: '' })
+  useEffect(() => {
+    if (!target) return
+    const timer = setTimeout(() => jump(target), 0)
+    return () => clearTimeout(timer)
+  }, [target, filter])
+
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined' || !groups.length || status !== 'ready') return
+    const observer = new IntersectionObserver(() => {
+      let active = null
+      for (const { name } of groups) {
+        const el = headings.current.get(name)
+        if (el && el.getBoundingClientRect().top <= 161) active = name
+      }
+      setCurrent(active)
+    }, { rootMargin: '-161px 0px 0px 0px', threshold: [0, 1] })
+    for (const el of headings.current.values()) observer.observe(el)
+    return () => observer.disconnect()
+  }, [groups, status])
+
+  const selectCategory = (category) => {
+    onFilterChange((prev) => ({ ...prev, keyword: null }))
+    setCurrent(category)
+    jump(category)
+  }
+  const setQuery = (value) => {
+    setCurrent(null)
+    onFilterChange({ category: null, keyword: null, query: value })
+  }
+  const reset = () => setQuery('')
 
   return (
     <section id="menu" aria-labelledby="menu-heading" className="mx-auto max-w-7xl px-4 pt-14 sm:px-6 sm:pt-20">
@@ -95,13 +126,13 @@ export default function MenuSection({ filter, onFilterChange }) {
       </div>
 
       {status === 'ready' && (
-        <div className="mt-6">
-          <CategoryFilter categories={categories} active={activeCategories} onSelect={selectCategory} />
+        <div className="sticky top-[4.25rem] z-10 mt-6 border-b border-rule bg-paper pt-2 lg:top-[4.75rem]">
+          <CategoryFilter categories={groups.map((group) => group.name)} active={current} onSelect={selectCategory} />
         </div>
       )}
 
       <p aria-live="polite" className="sr-only">
-        {status === 'ready' ? `${visible.length} ${visible.length === 1 ? 'dish' : 'dishes'} shown` : ''}
+        {status === 'ready' ? `${visibleCount} ${visibleCount === 1 ? 'dish' : 'dishes'} shown` : ''}
       </p>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
@@ -157,9 +188,9 @@ export default function MenuSection({ filter, onFilterChange }) {
             </MenuMessage>
           )}
 
-          {status === 'ready' && visible.length === 0 && (
+          {status === 'ready' && visibleCount === 0 && (
             <MenuMessage title="No dishes match">
-              <p>Nothing on the menu matches your search{activeCategories ? ` in ${activeLabel}` : ''}.</p>
+              <p>Nothing on the menu matches your search.</p>
               <button
                 type="button"
                 onClick={reset}
@@ -170,13 +201,24 @@ export default function MenuSection({ filter, onFilterChange }) {
             </MenuMessage>
           )}
 
-          {status === 'ready' && visible.length > 0 && (
-            <MenuGrid
-              key={activeLabel}
-              dishes={visible}
-              orderedIds={orderedIds}
-              onChoose={(dish) => setDialog({ dishId: dish.id })}
-            />
+          {status === 'ready' && visibleCount > 0 && (
+            <div className="space-y-12">
+              {groups.map(({ name, items }) => (
+                <section key={name} aria-label={name}>
+                  <h3
+                    ref={(node) => {
+                      if (node) headings.current.set(name, node)
+                      else headings.current.delete(name)
+                    }}
+                    tabIndex={-1}
+                    className="mb-5 flex scroll-mt-20 items-center gap-4 font-display-tight text-3xl font-black text-forest italic after:h-px after:flex-1 after:bg-forest/40 sm:text-4xl"
+                  >
+                    {name}
+                  </h3>
+                  <MenuGrid dishes={items} orderedIds={orderedIds} onChoose={(dish) => setDialog({ dishId: dish.id })} />
+                </section>
+              ))}
+            </div>
           )}
 
           {status === 'ready' && skipped > 0 && (

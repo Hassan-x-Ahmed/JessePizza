@@ -14,7 +14,7 @@ Permanent tracker for the frontend. Update it after every ticket. Never mark pla
 | Backend owner | Safeer |
 | Stack | React 19, Vite 8, JavaScript (JSX), Tailwind CSS 4, React Context, native `fetch`, ESLint 10, Vitest 5, React Testing Library, jsdom. Self-hosted fonts from Fontsource (Lobster, Fraunces, DM Sans). React Router allowed later, not installed. |
 | Node | 22.22.2+, 24.15+ or 26+ (required by jsdom) |
-| Current phase | 01B and 02A committed in `a788598`. 02B, 03, 04 and the ticket 05 audit fixes implemented, not yet committed. Frontend audit complete (see `QA_REPORT.md`); verified with fixtures and a mock API only. **Blocked:** live API and database verification for Assignment 1 (BE-00). |
+| Current phase | Homepage photography and grouped menu on the feature branch. Full build, browser QA and live API verification remain pending. |
 | Assignment 1 deadline | 23 December 2026 |
 | Last updated | 21 December 2026 |
 
@@ -42,6 +42,12 @@ Statuses: **Done**, **In progress**, **Not started**, **Blocked**, **Deferred**.
 | 12 | Commercial ordering discovery | Not started | Owner answers | — | n/a | Research only; no checkout code. |
 
 ## 3. Completed work
+
+### Homepage photography and grouped menu · 23 December 2026
+
+The preview uses 14 generated food images, including separate desktop and mobile hero crops. They are illustrative and require restaurant approval. A valid API image URL takes precedence over an exact local dish match. Unrecognized dishes keep their placeholder.
+
+The category strip now jumps between sections. Search narrows all sections and hides empty ones. The cart remains shared. These changes supersede the earlier category filter and placeholder descriptions below. Verify narrow screens, keyboard navigation and sticky header spacing before release.
 
 ### Ticket 05 — Full frontend quality audit (21 December 2026, not yet committed)
 
@@ -366,6 +372,7 @@ Results below are on the 02B + 03 + 04 working tree unless a row says otherwise,
 
 | Date | Ticket | Commit | Change |
 |---|---|---|---|
+| 23 Dec 2026 | Homepage refresh | Feature branch | Added food photography, local dish images and scrollable category sections. |
 | 21 Dec 2026 | 00 | — | Environment and backend review. Backend `d43b762` read; local API not running. |
 | 21 Dec 2026 | 00B | — | Project direction, academic requirements and acceptance checklist recorded in internal planning notes. Later revised to a single Jessie's Pizza site. |
 | 21 Dec 2026 | 01 | [`9eb8fb9`](https://github.com/Hassan-x-Ahmed/JessePizza/commit/9eb8fb9fce468b742cdda28ba5497d2735f18d23) | React, Vite, Tailwind, ESLint, Vitest; design tokens; Navbar, HeroBanner, Footer; restaurant configuration; concept preview protection. |

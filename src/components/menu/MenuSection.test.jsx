@@ -49,17 +49,18 @@ describe('MenuSection', () => {
     expect(within(card).getAllByText('Sold out').length).toBeGreaterThan(0)
   })
 
-  it('builds category filters from the data and filters without another request', async () => {
+  it('jumps to category headings without hiding other dishes or fetching again', async () => {
     vi.stubGlobal('fetch', vi.fn(() => json([...rows, { ...rows[0], id: 4, name: 'Fixture Wings', category: 'New Category' }])))
     render(<Harness />)
     await screen.findByRole('article', { name: 'Fixture Margherita' })
 
-    const group = within(screen.getByRole('group', { name: 'Filter by category' }))
+    const group = within(screen.getByRole('group', { name: 'Jump to category' }))
     expect(group.getAllByRole('button').map((b) => b.textContent)).toEqual(['All', 'Test Pizzas', 'Test Sides', 'New Category'])
 
     fireEvent.click(group.getByRole('button', { name: 'Test Sides' }))
-    expect(dishNames()).toEqual(['Fixture Garlic Bread'])
-    expect(group.getByRole('button', { name: 'Test Sides' }).getAttribute('aria-pressed')).toBe('true')
+    expect(document.activeElement.textContent).toBe('Test Sides')
+    expect(dishNames()).toHaveLength(4)
+    expect(group.getByRole('button', { name: 'Test Sides' }).getAttribute('aria-current')).toBe('location')
     expect(fetch).toHaveBeenCalledTimes(1)
   })
 
@@ -71,6 +72,7 @@ describe('MenuSection', () => {
 
     fireEvent.change(search, { target: { value: 'pepper' } })
     expect(dishNames()).toEqual(['Fixture Pepperoni'])
+    expect(screen.queryByRole('heading', { name: 'Test Sides' })).toBeNull()
 
     fireEvent.change(search, { target: { value: 'zzz' } })
     expect(screen.getByText('No dishes match')).toBeTruthy()
@@ -105,7 +107,7 @@ describe('MenuSection', () => {
 })
 
 describe('Homepage category cards', () => {
-  it('select every matching database category', async () => {
+  it('keep all categories visible', async () => {
     const withSecondPizza = [...rows, { ...rows[0], id: 5, name: 'Fixture Deep Dish', category: 'Specialty Pizza' }]
     vi.stubGlobal('fetch', vi.fn(() => json(withSecondPizza)))
     render(<App />)
@@ -114,14 +116,13 @@ describe('Homepage category cards', () => {
     const showcase = screen.getByRole('heading', { name: 'What’s cooking?' }).closest('section')
     fireEvent.click(within(showcase).getByRole('link', { name: 'Pizza' }))
 
-    const group = within(screen.getByRole('group', { name: 'Filter by category' }))
-    expect(group.getByRole('button', { name: 'Test Pizzas' }).getAttribute('aria-pressed')).toBe('true')
-    expect(group.getByRole('button', { name: 'Specialty Pizza' }).getAttribute('aria-pressed')).toBe('true')
-    expect(group.getByRole('button', { name: 'All' }).getAttribute('aria-pressed')).toBe('false')
-    expect(dishNames()).toEqual(['Fixture Margherita', 'Fixture Pepperoni', 'Fixture Deep Dish'])
+    const group = within(screen.getByRole('group', { name: 'Jump to category' }))
+    expect(screen.getByRole('heading', { name: 'Specialty Pizza' })).toBeTruthy()
+    expect(dishNames()).toHaveLength(4)
 
     fireEvent.click(group.getByRole('button', { name: 'Test Sides' }))
-    expect(dishNames()).toEqual(['Fixture Garlic Bread'])
+    expect(document.activeElement.textContent).toBe('Test Sides')
+    expect(dishNames()).toHaveLength(4)
   })
 
   it('say so when the category is not on the menu', async () => {

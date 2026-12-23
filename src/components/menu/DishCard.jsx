@@ -40,9 +40,9 @@ export default function DishCard({ dish, index = 0, onChoose, inOrder = false })
 
       <div className="min-w-0 sm:px-1 sm:pt-3">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-          <h3 className={`font-display-tight text-xl font-extrabold sm:text-3xl ${soldOut ? 'text-ink/60' : 'text-ink'}`}>
+          <h4 className={`font-display-tight text-xl font-extrabold sm:text-3xl ${soldOut ? 'text-ink/60' : 'text-ink'}`}>
             {dish.name}
-          </h3>
+          </h4>
           <p className={`font-display text-lg font-bold tabular-nums sm:text-xl ${soldOut ? 'text-ink/70 line-through' : 'text-accent'}`}>
             {displayPrice(dish)}
           </p>

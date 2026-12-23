@@ -87,7 +87,7 @@ describe('shopping cart', () => {
     await setup()
     addDish('Fixture Margherita')
     fireEvent.click(screen.getByRole('button', { name: 'Test Sides' }))
-    expect(screen.queryByRole('article', { name: 'Fixture Margherita' })).toBeNull()
+    expect(screen.getByRole('article', { name: 'Fixture Margherita' })).toBeTruthy()
     expect(within(panel()).getByRole('heading', { name: 'Fixture Margherita' })).toBeTruthy()
   })
 

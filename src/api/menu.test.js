@@ -98,3 +98,10 @@ describe('fetchMenu', () => {
     await expect(fetchMenu()).rejects.toMatchObject({ kind: 'network' })
   })
 })
+
+it('uses a dish-specific local photo only when a menu URL is absent', () => {
+  const pizza = { id: 9, name: 'Pepperoni Feast', price: '12.50', is_available: 1 }
+  expect(normalizeDish(pizza).imageUrl).toBeTruthy()
+  const url = 'https://example.com/pepperoni.jpg'
+  expect(normalizeDish({ ...pizza, image_url: url }).imageUrl).toBe(url)
+})

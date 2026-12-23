@@ -22,3 +22,19 @@ export const assets = {
   dailySpecials: find('images', 'daily-specials'),
   catering: find('images', 'catering'),
 }
+
+const dishPhotos = {
+  'classic margherita': 'classic-margherita',
+  'pepperoni feast': 'category-pizza',
+  'smoky bbq chicken': 'smoky-bbq-chicken',
+  'jalapeno fiery tikka': 'jalapeno-fiery-tikka',
+  'truffle mushroom & olive': 'truffle-mushroom-olive',
+  'four cheese bianca': 'four-cheese-bianca',
+  'cheesy garlic breadsticks': 'cheesy-garlic-breadsticks',
+  'stuffed crust dip duo': 'stuffed-crust-dip-duo',
+}
+
+export function localDishPhoto(name) {
+  const key = name.trim().toLowerCase()
+  return Object.hasOwn(dishPhotos, key) ? find('images', dishPhotos[key]) : null
+}

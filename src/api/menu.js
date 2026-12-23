@@ -1,3 +1,4 @@
+import { localDishPhoto } from '../assets/index.js'
 import { restaurant } from '../config/restaurant.js'
 import { toMinorUnits } from '../utils/money.js'
 import { API_ORIGIN, ApiError, getJson } from './http.js'
@@ -73,7 +74,7 @@ export function normalizeDish(raw) {
     priceMinor,
     currency,
     available: isAvailableFlag(raw.is_available),
-    imageUrl: resolveImageUrl(raw.image_url),
+    imageUrl: resolveImageUrl(raw.image_url) ?? localDishPhoto(name),
     imageAlt: typeof raw.image_alt === 'string' ? raw.image_alt.trim() : '',
     // Only present once the backend supplies them (BE-04, BE-05).
     variants: normalizeVariants(raw.variants),

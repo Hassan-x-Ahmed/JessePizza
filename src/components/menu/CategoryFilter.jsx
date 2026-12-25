@@ -18,7 +18,7 @@ export default function CategoryFilter({ categories, active, onSelect }) {
               type="button"
               aria-current={active === name ? 'location' : undefined}
               onClick={() => onSelect(name)}
-              className="min-h-11 whitespace-nowrap rounded-full border-2 border-forest px-5 font-display font-bold text-forest transition-colors hover:bg-forest hover:text-paper aria-[current=location]:border-accent aria-[current=location]:bg-accent aria-[current=location]:text-paper"
+              className="min-h-11 whitespace-nowrap rounded-full border border-rule bg-paper-light px-4 font-sans text-sm font-bold sm:text-base text-forest transition-colors hover:bg-forest hover:text-paper aria-[current=location]:border-accent aria-[current=location]:bg-accent aria-[current=location]:text-paper"
             >
               {name ?? 'All'}
             </button>

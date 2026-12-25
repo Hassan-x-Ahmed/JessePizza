@@ -1,10 +1,10 @@
+import { demo } from '../../config/ordering.js'
 import { useEffect, useRef } from 'react'
 import { lineDetails } from '../../utils/cart.js'
 import { formatPrice } from '../../utils/money.js'
 import { ScribbleUnderline } from '../common/icons.jsx'
 
-// Shown only after a valid HTTP 201. The order number is the database id the
-// server returned; the total is the server's own figure.
+// The demo server returns a temporary receipt number. Only the real API persists orders.
 export default function OrderConfirmation({ receipt, onBackToMenu }) {
   const headingRef = useRef(null)
   useEffect(() => headingRef.current?.focus(), [])
@@ -19,11 +19,11 @@ export default function OrderConfirmation({ receipt, onBackToMenu }) {
         <div className="rounded-t-xl border-x border-t border-rule bg-paper-light px-6 pt-6 pb-5 shadow-sm">
           <p className="font-script text-3xl text-accent">Thank you!</p>
           <h3 ref={headingRef} tabIndex={-1} className="mt-1 font-display-tight text-5xl font-black text-ink focus:outline-none">
-            Order #{receipt.orderId}
+            {demo ? 'Demo' : 'Order'} #{receipt.orderId}
           </h3>
           <ScribbleUnderline className="mt-1 h-3 w-44 text-forest" />
-          <p className="mt-3 text-ink/80">
-            {receipt.customerName}, your order has been recorded. Keep this number for reference.
+          <p className="mt-3 text-ink/80 [overflow-wrap:anywhere]">
+            {receipt.customerName}, {demo ? 'your checkout test is complete.' : 'your order has been recorded. Keep this number for reference.'}
           </p>
 
           <ul className="mt-5 divide-y divide-rule border-t-2 border-dashed border-forest/40">
@@ -60,7 +60,7 @@ export default function OrderConfirmation({ receipt, onBackToMenu }) {
         <div className="receipt-edge" aria-hidden="true" />
 
         <p className="mt-5 text-sm text-ink/70">
-          Concept preview: this order is saved to the project’s test system and is not sent to the restaurant.
+          {demo ? 'Demo only. Nothing was saved or sent to the restaurant.' : 'This is a test order. It was not sent to the restaurant.'}
         </p>
         <button
           type="button"

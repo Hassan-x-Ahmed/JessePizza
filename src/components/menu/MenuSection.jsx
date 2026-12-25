@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import pizzaDoodle from '../../assets/illustrations/pizza-doodle.svg'
+import { demo } from '../../config/ordering.js'
 import { restaurant } from '../../config/restaurant.js'
 import { useCart } from '../../hooks/useCart.js'
 import { useMenu } from '../../hooks/useMenu.js'
@@ -58,7 +59,8 @@ export default function MenuSection({ filter, onFilterChange }) {
   const groups = useMemo(() => {
     const sections = new Map()
     for (const dish of dishes) {
-      if (!normalize(dish.name).includes(query)) continue
+      const searchable = normalize([dish.name, dish.category, dish.description].join(' '))
+      if (!searchable.includes(query)) continue
       if (!sections.has(dish.category)) sections.set(dish.category, [])
       sections.get(dish.category).push(dish)
     }
@@ -91,10 +93,10 @@ export default function MenuSection({ filter, onFilterChange }) {
       let active = null
       for (const { name } of groups) {
         const el = headings.current.get(name)
-        if (el && el.getBoundingClientRect().top <= 161) active = name
+        if (el && el.getBoundingClientRect().top <= 166) active = name
       }
       setCurrent(active)
-    }, { rootMargin: '-161px 0px 0px 0px', threshold: [0, 1] })
+    }, { rootMargin: '-166px 0px 0px 0px', threshold: [0, 1] })
     for (const el of headings.current.values()) observer.observe(el)
     return () => observer.disconnect()
   }, [groups, status])
@@ -111,7 +113,7 @@ export default function MenuSection({ filter, onFilterChange }) {
   const reset = () => setQuery('')
 
   return (
-    <section id="menu" aria-labelledby="menu-heading" className="mx-auto max-w-7xl px-4 pt-14 sm:px-6 sm:pt-20">
+    <section id="menu" aria-labelledby="menu-heading" tabIndex={-1} className="mx-auto mt-12 max-w-7xl border-t border-rule px-4 pt-8 focus:outline-none sm:px-10 sm:pt-12">
       <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex items-center gap-3 sm:gap-5">
           <div>
@@ -125,22 +127,28 @@ export default function MenuSection({ filter, onFilterChange }) {
         {status === 'ready' && <MenuSearch value={filter.query} onChange={setQuery} />}
       </div>
 
+      {demo && (
+        <p className="mt-4 text-sm font-medium text-ink/75">
+          <strong>Sample menu</strong> · Prices in Pakistani rupees. Checkout runs locally and sends no orders.
+        </p>
+      )}
+
       {status === 'ready' && (
-        <div className="sticky top-[4.25rem] z-10 mt-6 border-b border-rule bg-paper pt-2 lg:top-[4.75rem]">
+        <div className="sticky top-[4.1875rem] z-10 mt-6 border-b border-rule bg-paper pt-2 lg:top-[4.6875rem]">
           <CategoryFilter categories={groups.map((group) => group.name)} active={current} onSelect={selectCategory} />
         </div>
       )}
 
-      <p aria-live="polite" className="sr-only">
+      <p aria-live="polite" className={query ? "mt-4 text-sm font-bold text-basil" : "sr-only"}>
         {status === 'ready' ? `${visibleCount} ${visibleCount === 1 ? 'dish' : 'dishes'} shown` : ''}
       </p>
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-7 lg:grid-cols-[minmax(0,1fr)_19rem] xl:grid-cols-[minmax(0,1fr)_21rem]">
         <div>
           {missingRequest && (
             <p className="mb-5 rounded-lg border border-rule bg-paper-light px-4 py-3">
               {filter.keyword.charAt(0).toUpperCase() + filter.keyword.slice(1)}s aren’t on the online menu yet. Showing
-              all dishes.
+              all dishes. <a className="font-bold text-accent underline" href={restaurant.links.menu}>Check the restaurant’s full menu</a>
             </p>
           )}
 
@@ -211,7 +219,7 @@ export default function MenuSection({ filter, onFilterChange }) {
                       else headings.current.delete(name)
                     }}
                     tabIndex={-1}
-                    className="mb-5 flex scroll-mt-20 items-center gap-4 font-display-tight text-3xl font-black text-forest italic after:h-px after:flex-1 after:bg-forest/40 sm:text-4xl"
+                    className="mb-5 flex scroll-mt-[5.25rem] items-center gap-4 font-display-tight text-3xl font-black text-forest italic after:h-px after:flex-1 after:bg-forest/40 sm:text-4xl"
                   >
                     {name}
                   </h3>
@@ -226,7 +234,7 @@ export default function MenuSection({ filter, onFilterChange }) {
           )}
         </div>
 
-        <div className="hidden lg:block">
+        <div className="hidden min-w-0 lg:block">
           <OrderPanel onEdit={editLine} onCheckout={openCheckout} />
         </div>
       </div>

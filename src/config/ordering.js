@@ -1,3 +1,5 @@
+export const demo = import.meta.env.DEV && import.meta.env.MODE === 'demo'
+
 // What the live order API (POST /api/orders, backend d43b762) accepts today.
 // Sizes, options and instructions can be previewed but not ordered until
 // POST /api/v2/orders (BE-06) exists. Flip these only when it is verified.

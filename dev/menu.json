@@ -1,0 +1,66 @@
+[
+  {
+    "id": 1,
+    "name": "Classic Margherita",
+    "category": "Classic Pizzas",
+    "price": "1250.00",
+    "description": "San Marzano tomato base, fresh mozzarella, and basil",
+    "is_available": 1
+  },
+  {
+    "id": 2,
+    "name": "Pepperoni Feast",
+    "category": "Classic Pizzas",
+    "price": "1550.00",
+    "description": "Crispy beef pepperoni over melted mozzarella and herb sauce",
+    "is_available": 1
+  },
+  {
+    "id": 3,
+    "name": "Smoky BBQ Chicken",
+    "category": "Spicy & BBQ",
+    "price": "1650.00",
+    "description": "Chargrilled chicken chunks, red onions, and smoky BBQ drizzle",
+    "is_available": 1
+  },
+  {
+    "id": 4,
+    "name": "Jalapeno Fiery Tikka",
+    "category": "Spicy & BBQ",
+    "price": "1600.00",
+    "description": "Spiced chicken tikka, pickled jalapenos, and capsicum",
+    "is_available": 1
+  },
+  {
+    "id": 5,
+    "name": "Truffle Mushroom & Olive",
+    "category": "Gourmet & Specialty",
+    "price": "1790.00",
+    "description": "Sauteed mushrooms, black olives, mozzarella, and truffle aroma",
+    "is_available": 1
+  },
+  {
+    "id": 6,
+    "name": "Four Cheese Bianca",
+    "category": "Gourmet & Specialty",
+    "price": "1850.00",
+    "description": "Mozzarella, cheddar, parmesan, and cream cheese white base",
+    "is_available": 1
+  },
+  {
+    "id": 7,
+    "name": "Cheesy Garlic Breadsticks",
+    "category": "Sides & Crusts",
+    "price": "650.00",
+    "description": "Oven-baked crust strips brushed with garlic herb butter",
+    "is_available": 1
+  },
+  {
+    "id": 8,
+    "name": "Stuffed Crust Dip Duo",
+    "category": "Sides & Crusts",
+    "price": "550.00",
+    "description": "Crispy crust bites served with marinara and ranch dips",
+    "is_available": 1
+  }
+]

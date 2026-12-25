@@ -1,16 +1,13 @@
 import CartContents from '../cart/CartContents.jsx'
-import { ScribbleUnderline } from '../common/icons.jsx'
 
 // Desktop receipt beside the menu: sticky, with a perforated bottom edge.
 export default function OrderPanel({ onEdit, onCheckout }) {
   return (
-    <aside aria-labelledby="order-heading" className="sticky top-40">
-      <div className="max-h-[calc(100dvh-12rem)] overflow-y-auto rounded-t-xl border-x border-t border-rule bg-paper-light px-6 pt-6 pb-5 shadow-sm">
-        <h2 id="order-heading" className="font-display-tight text-4xl font-black text-forest italic">
+    <aside aria-labelledby="order-heading" className="sticky top-42 drop-shadow-[0_8px_14px_rgba(71,36,6,.07)]">
+      <div className="max-h-[calc(100dvh-12rem)] overflow-y-auto rounded-t-xl border-x border-t border-rule bg-paper-light px-5 pb-5">
+        <h2 id="order-heading" className="font-display-tight -mx-5 bg-forest px-5 py-4 text-3xl font-black text-paper italic">
           My order
         </h2>
-        <ScribbleUnderline className="mt-1 h-3 w-40 text-forest" />
-        <ScribbleUnderline className="-mt-1 ml-4 h-3 w-32 text-forest" />
         <CartContents onEdit={onEdit} onCheckout={onCheckout} idPrefix="panel" />
       </div>
       <div className="receipt-edge" aria-hidden="true" />

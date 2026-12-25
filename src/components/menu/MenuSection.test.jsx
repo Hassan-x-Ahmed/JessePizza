@@ -28,6 +28,19 @@ function Harness() {
 const dishNames = () => screen.queryAllByRole('article').map((card) => card.getAttribute('aria-label'))
 
 describe('MenuSection', () => {
+  it('matches ingredients and category names without a second fetch', async () => {
+    const api = vi.fn(() => json(rows))
+    vi.stubGlobal('fetch', api)
+    render(<Harness />)
+    await screen.findByRole('article', { name: 'Fixture Margherita' })
+    const search = screen.getByRole('searchbox')
+    fireEvent.change(search, { target: { value: 'basil' } })
+    expect(dishNames()).toEqual(['Fixture Margherita'])
+    fireEvent.change(search, { target: { value: 'sides' } })
+    expect(dishNames()).toEqual(['Fixture Garlic Bread'])
+    expect(api).toHaveBeenCalledTimes(1)
+  })
+
   it('shows a loading state, then the dishes from the API', async () => {
     let resolve
     vi.stubGlobal('fetch', vi.fn(() => new Promise((r) => (resolve = r))))

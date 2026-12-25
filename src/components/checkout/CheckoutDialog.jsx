@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { validateCustomerName } from '../../api/orders.js'
-import { CUSTOMER_NAME_MAX_LENGTH } from '../../config/ordering.js'
+import { CUSTOMER_NAME_MAX_LENGTH, demo } from '../../config/ordering.js'
 import { useCart } from '../../hooks/useCart.js'
 import { useCheckout } from '../../hooks/useCheckout.js'
 import { useModalDialog } from '../../hooks/useModalDialog.js'
@@ -49,7 +49,7 @@ export default function CheckoutDialog({ onClose, onBackToMenu, onMenu }) {
 
   const empty = cart.lines.length === 0
   const canPlace = !empty && !cart.hasUnavailable && !checkout.busy
-  const title = { placed: 'Order placed', uncertain: 'Order not confirmed' }[checkout.phase] ?? 'Review your order'
+  const title = { placed: demo ? 'Demo complete' : 'Order placed', uncertain: 'Order not confirmed' }[checkout.phase] ?? 'Review your order'
   const nameLength = Array.from(name.trim()).length
 
   return (
@@ -85,7 +85,7 @@ export default function CheckoutDialog({ onClose, onBackToMenu, onMenu }) {
           <UncertainOutcome onBack={checkout.backToReview} onRetry={() => checkout.placeOrder(name)} />
         ) : (
           <form noValidate onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
-            <fieldset disabled={checkout.busy} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5 sm:px-8">
+            <fieldset disabled={checkout.busy} className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5 sm:px-8">
               <legend className="sr-only">Your order</legend>
 
               {checkout.problem && (
@@ -94,7 +94,7 @@ export default function CheckoutDialog({ onClose, onBackToMenu, onMenu }) {
                     <>
                       <p className="font-display text-lg font-bold text-accent">Your order was not placed.</p>
                       {checkout.problem.message && <p className="mt-1">{checkout.problem.message}</p>}
-                      <p className="mt-1 text-sm">Your items are still here. Check them, then try again.</p>
+                      <p className="mt-1 text-sm">Your items are still here. Check them before trying again.</p>
                     </>
                   ) : (
                     <p className="font-semibold text-accent">{problemText[checkout.problem.type]}</p>
@@ -121,12 +121,12 @@ export default function CheckoutDialog({ onClose, onBackToMenu, onMenu }) {
                 </ul>
               )}
 
-              <div className="mt-6 border-t-2 border-dashed border-forest/40 pt-5">
+              <div className="mt-3 border-t-2 border-dashed border-forest/40 pt-5">
                 <label htmlFor="checkout-name" className="font-display-tight text-2xl font-extrabold">
                   Your name
                 </label>
                 <p id="checkout-name-hint" className="text-sm text-ink/70">
-                  So the order can be matched to you. Up to {CUSTOMER_NAME_MAX_LENGTH} characters.
+                  Use up to {CUSTOMER_NAME_MAX_LENGTH} characters.
                 </p>
                 <input
                   ref={nameRef}
@@ -155,9 +155,12 @@ export default function CheckoutDialog({ onClose, onBackToMenu, onMenu }) {
                 </div>
               </div>
 
-              <p className="mt-5 rounded-lg bg-paper-light px-4 py-3 text-sm text-ink/80">
-                <strong>Concept preview:</strong> orders are saved to the project’s test system only. They are not sent to
-                the restaurant.
+              <p className="mt-3 rounded-xl border-l-4 border-forest bg-forest/5 px-4 py-3 text-sm text-ink/80">
+                {demo ? (
+                  <><strong>Demo checkout.</strong> Use a sample name. Nothing is saved or sent to the restaurant.</>
+                ) : (
+                  <><strong>Concept preview.</strong> Test orders are not sent to the restaurant.</>
+                )}
               </p>
             </fieldset>
 
@@ -176,13 +179,13 @@ export default function CheckoutDialog({ onClose, onBackToMenu, onMenu }) {
                 className="inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-md bg-accent px-5 font-display text-xl font-semibold text-paper transition-[background-color,transform] duration-200 hover:bg-tomato active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
               >
                 {checkout.busy && <span aria-hidden="true" className="size-5 animate-spin rounded-full border-2 border-paper border-t-transparent" />}
-                {checkout.busy ? busyText[checkout.phase] : 'Place order'}
+                {checkout.busy ? busyText[checkout.phase] : demo ? 'Place demo order' : 'Place order'}
               </button>
               <p role="status" className="sr-only">
                 {checkout.busy ? busyText[checkout.phase] : ''}
               </p>
               <p className="mt-2 text-center text-xs text-ink/70">
-                The order system confirms the final total when the order is placed.
+                {demo ? 'Sample prices in Pakistani rupees' : 'The order system confirms the final total when the order is placed.'}
               </p>
             </div>
           </form>

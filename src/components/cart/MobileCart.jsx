@@ -22,7 +22,7 @@ export default function MobileCart({ onEdit, onCheckout }) {
           className="mx-auto flex min-h-14 w-full max-w-xl items-center justify-between gap-3 rounded-xl bg-accent px-5 font-display text-paper shadow-lg shadow-ink/25 transition-colors hover:bg-tomato"
         >
           <span className="text-lg font-semibold">
-            View order
+            View order{' '}
             <span className="ml-2 rounded-full bg-paper px-2 py-0.5 text-base font-bold text-accent tabular-nums">
               {cart.count}
               <span className="sr-only"> {cart.count === 1 ? 'item' : 'items'}</span>

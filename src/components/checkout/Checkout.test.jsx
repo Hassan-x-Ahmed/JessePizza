@@ -118,6 +118,18 @@ describe('checkout', () => {
     expect(within(checkout()).getByText(/differs from the Rs. 1,900/)).toBeTruthy()
   })
 
+  it('explains a 403 without leaking a raw status or losing the checkout', async () => {
+    const { posts } = api({ order: () => json({ message: 'Forbidden' }, 403) })
+    const dialog = await startCheckout()
+    await place(dialog)
+    const alert = within(dialog).getByRole('alert').textContent
+    expect(alert).toContain('Online ordering is unavailable')
+    expect(alert).not.toContain('403')
+    expect(within(dialog).getByLabelText('Your name').value).toBe('Test Customer')
+    expect(within(panel()).getByRole('heading', { name: 'Fixture Margherita' })).toBeTruthy()
+    expect(posts()).toHaveLength(1)
+  })
+
   it('keeps the cart and explains a rejected order without retrying', async () => {
     const soldOut = rows.map((r) => (r.id === 7 ? { ...r, is_available: 0 } : r))
     // Menu is fine at the pre-check, then the dish sells out before the insert.

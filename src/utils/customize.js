@@ -93,6 +93,7 @@ export function buildSelectedItem(dish, selection, capabilities = orderCapabilit
   return {
     key: `dish:${dish.id}|size:${variant?.id ?? '-'}|options:${optionKey || '-'}|note:${instructions}`,
     dishId: dish.id,
+    imageUrl: dish.imageUrl,
     name: dish.name,
     currency: dish.currency,
     variant: variant ? { id: variant.id, name: variant.name } : null,

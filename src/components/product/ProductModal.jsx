@@ -49,6 +49,7 @@ export default function ProductModal({
   const preview = buildSelectedItem(dish, selection, capabilities)
   const canOrder = Boolean(onAdd) && dish.available && preview.unsupported.length === 0
   const duplicate = !initial && max === 1 && Boolean(isInOrder?.(preview.key))
+  const simple = !dish.variants.length && !dish.optionGroups.length && !capabilities.instructions
   const titleId = `product-${dish.id}-title`
 
   const update = (next) => {
@@ -75,6 +76,7 @@ export default function ProductModal({
       <form
         ref={panelRef}
         role="dialog"
+        data-simple={simple}
         aria-modal="true"
         aria-labelledby={titleId}
         noValidate
@@ -92,18 +94,18 @@ export default function ProductModal({
         </button>
 
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain md:contents">
-          <div className="relative aspect-[4/3] shrink-0 bg-rule md:aspect-auto md:h-full">
+          <div className="dish-photo relative aspect-[4/3] shrink-0 bg-rule md:aspect-auto md:h-full">
             <ArtImage src={dish.imageUrl} width="1000" height="1000" loading="eager" />
           </div>
 
           <div className="flex flex-1 flex-col md:min-h-0">
             <div className="px-5 pt-5 sm:px-7 md:min-h-0 md:flex-1 md:overflow-y-auto md:pt-8">
-              <p className="text-sm font-semibold tracking-widest text-basil uppercase">{dish.category}</p>
-              <h2 id={titleId} className="mt-1 pr-12 font-display-tight text-4xl font-black text-ink">
+              <p className="text-sm font-semibold tracking-widest text-basil uppercase md:pr-9">{dish.category}</p>
+              <h2 id={titleId} className="mt-2 pr-10 font-display-tight text-3xl sm:text-4xl font-black text-ink">
                 {dish.name}
               </h2>
               {dish.description && <p className="mt-2 font-display text-lg text-ink/80 italic">{dish.description}</p>}
-              {!dish.variants.length && (
+              {!simple && !dish.variants.length && (
                 <p className="mt-3 font-display text-2xl font-bold text-accent tabular-nums">
                   {formatPrice(dish.priceMinor, dish.currency)}
                 </p>
@@ -188,32 +190,34 @@ export default function ProductModal({
               </div>
               {errors.quantity && <p className="mb-2 font-semibold text-accent">{errors.quantity}</p>}
               <div className="flex items-center gap-3">
-                <QuantityControl value={selection.quantity} max={max} onChange={(quantity) => update({ ...selection, quantity })} />
+                {max > 1 && (
+                  <QuantityControl value={selection.quantity} max={max} onChange={(quantity) => update({ ...selection, quantity })} />
+                )}
                 {canOrder && duplicate ? (
                   <button
                     type="button"
                     disabled
-                    className="inline-flex min-h-12 flex-1 items-center justify-center whitespace-nowrap rounded-md border-2 border-rule px-5 font-display text-lg font-semibold text-ink/60"
+                    className="inline-flex min-h-12 flex-1 items-center justify-center rounded-xl border-2 border-rule px-5 font-display text-lg font-semibold text-ink/60"
                   >
                     Already in your order
                   </button>
                 ) : canOrder ? (
                   <button
                     type="submit"
-                    className="inline-flex min-h-12 flex-1 items-center justify-center gap-3 whitespace-nowrap rounded-md bg-accent px-5 font-display text-lg font-semibold text-paper transition-[background-color,transform] duration-200 hover:bg-tomato active:scale-[0.98]"
+                    className="inline-flex min-h-12 flex-1 items-center justify-center gap-3 rounded-xl bg-accent px-5 font-display text-lg font-semibold text-paper transition-[background-color,transform] duration-200 hover:bg-tomato active:scale-[0.98]"
                   >
                     <span>{submitLabel}</span>
                   </button>
                 ) : (
                   <a
                     href={restaurant.phone.href}
-                    className="inline-flex min-h-12 flex-1 items-center justify-center gap-3 whitespace-nowrap rounded-md border-2 border-forest px-5 font-display text-lg font-semibold text-forest transition-colors hover:bg-forest hover:text-paper"
+                    className="inline-flex min-h-12 flex-1 items-center justify-center gap-3 rounded-xl border-2 border-forest px-5 font-display text-lg font-semibold text-forest transition-colors hover:bg-forest hover:text-paper"
                   >
                     <span>{dish.available ? 'Call to order' : 'Sold out · call us'}</span>
                   </a>
                 )}
               </div>
-              {max === 1 && <p className="mt-2 text-sm text-ink/70">One per order for this dish.</p>}
+              {max === 1 && <p className="mt-2 text-center text-sm text-ink/70">One per order for this dish.</p>}
             </div>
           </div>
         </div>

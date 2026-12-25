@@ -21,10 +21,10 @@ export default function DishCard({ dish, index = 0, onChoose, inOrder = false })
   return (
     <article
       aria-label={dish.name}
-      className="menu-card group grid grid-cols-[6.5rem_minmax(0,1fr)] gap-3 sm:grid-cols-1 sm:gap-0"
+      className="menu-card group relative grid h-full grid-cols-[32%_minmax(0,1fr)] gap-3 rounded-2xl border border-rule bg-paper-light p-2 sm:flex sm:flex-col sm:gap-0 sm:p-0"
       style={{ '--delay': `${Math.min(index, 8) * 40}ms` }}
     >
-      <div className="relative aspect-square overflow-hidden rounded-lg bg-rule sm:aspect-[16/10] sm:rounded-xl">
+      <div className="relative aspect-square overflow-hidden rounded-xl bg-rule sm:aspect-[16/9] sm:rounded-b-none sm:rounded-t-2xl">
         <ArtImage
           src={dish.imageUrl}
           width="800"
@@ -38,34 +38,27 @@ export default function DishCard({ dish, index = 0, onChoose, inOrder = false })
         )}
       </div>
 
-      <div className="min-w-0 sm:px-1 sm:pt-3">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-          <h4 className={`font-display-tight text-xl font-extrabold sm:text-3xl ${soldOut ? 'text-ink/60' : 'text-ink'}`}>
-            {dish.name}
-          </h4>
-          <p className={`font-display text-lg font-bold tabular-nums sm:text-xl ${soldOut ? 'text-ink/70 line-through' : 'text-accent'}`}>
-            {displayPrice(dish)}
-          </p>
-        </div>
-        {dish.description && (
-          <p className="mt-1 line-clamp-2 font-display text-ink/80 italic sm:text-lg">{dish.description}</p>
-        )}
-        {soldOut && <p className="mt-1 text-sm font-semibold text-ink/70 sm:sr-only">Currently sold out</p>}
-        {onChoose && (
-          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
+      <div className="flex min-w-0 flex-1 flex-col pr-1 sm:p-5">
+        <h4 className="font-display-tight text-lg leading-tight font-extrabold text-ink sm:text-2xl">
+          {dish.name}
+        </h4>
+        {dish.description && <p className="mt-1 line-clamp-2 text-sm leading-snug text-ink/75 sm:mt-2 sm:text-base">{dish.description}</p>}
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-1 pt-2 sm:pt-4">
+          <p className="font-display text-base font-bold text-forest tabular-nums sm:text-xl">{displayPrice(dish)}</p>
+          {onChoose && (
             <button
               type="button"
               disabled={soldOut}
-              aria-label={soldOut ? `${dish.name} is sold out` : `${actionLabel(dish)}: ${dish.name}`}
+              aria-label={soldOut ? dish.name + ' is sold out' : actionLabel(dish) + ': ' + dish.name}
               onClick={() => onChoose(dish)}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-accent px-4 font-display font-semibold text-accent transition-colors hover:bg-accent hover:text-paper disabled:cursor-not-allowed disabled:border-rule disabled:text-ink/50 disabled:hover:bg-transparent"
+              className="dish-action inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-accent font-bold text-paper transition-colors after:absolute after:inset-0 after:rounded-2xl group-hover:bg-tomato disabled:bg-rule disabled:text-ink/70 sm:px-4"
             >
-              {soldOut ? 'Sold out' : actionLabel(dish)}
-              {!soldOut && <span aria-hidden="true">+</span>}
+              <span className="hidden sm:inline">{soldOut ? 'Sold out' : actionLabel(dish)}</span>
+              <span aria-hidden="true" className="text-2xl leading-none">{soldOut ? '–' : inOrder ? '✓' : '+'}</span>
             </button>
-            {inOrder && <span className="text-sm font-semibold text-basil">✓ In your order</span>}
-          </div>
-        )}
+          )}
+        </div>
+        {inOrder && <span className="mt-1 text-sm font-bold text-basil">✓ In your order</span>}
       </div>
     </article>
   )

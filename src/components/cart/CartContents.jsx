@@ -1,3 +1,4 @@
+import pizzaDoodle from '../../assets/illustrations/pizza-doodle.svg'
 import { useRef } from 'react'
 import { restaurant } from '../../config/restaurant.js'
 import { useCart } from '../../hooks/useCart.js'
@@ -21,7 +22,8 @@ export default function CartContents({ onEdit, onCheckout, idPrefix }) {
   return (
     <>
       {cart.lines.length === 0 ? (
-        <div className="mt-6">
+        <div className="mt-6 text-center">
+          <img src={pizzaDoodle} alt="" width="80" height="68" className="mx-auto mb-3" />
           <p className="font-display text-xl font-bold">Your order is empty.</p>
           <p className="mt-2 text-ink/80">Choose a dish from the menu to start.</p>
         </div>

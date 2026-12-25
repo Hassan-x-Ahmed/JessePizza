@@ -12,9 +12,9 @@ export default function MenuSearch({ value, onChange }) {
         type="search"
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        placeholder="Search menu"
+        placeholder="Search dishes or ingredients"
         autoComplete="off"
-        className="min-h-12 w-full rounded-full border-2 border-forest bg-paper-light py-2 pr-4 pl-13 font-display text-lg text-ink italic placeholder:text-ink/55 focus:border-accent focus:outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-basil"
+        className="min-h-12 w-full rounded-full border-2 border-forest bg-paper-light py-2 pr-4 pl-13 font-sans text-base text-ink placeholder:text-ink/55 focus:border-accent focus:outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-basil"
       />
     </div>
   )

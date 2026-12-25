@@ -75,7 +75,13 @@ export function useCheckout({ onMenu } = {}) {
       }
 
       // Rejected: nothing was saved. Re-read the menu so sold-out items show.
-      setProblem({ type: 'rejected', message: result.message })
+      const unavailable = result.status === 403 || result.status >= 500
+      setProblem({
+        type: 'rejected',
+        message: unavailable
+          ? 'Online ordering is unavailable right now.'
+          : result.message?.startsWith('Request failed with status') ? null : result.message,
+      })
       setPhase('review')
       try {
         const menu = await fetchMenu()

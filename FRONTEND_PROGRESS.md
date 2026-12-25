@@ -2,6 +2,12 @@
 
 Permanent tracker for the frontend. Update it after every ticket. Never mark planned work as done.
 
+## Storefront update, 25 December 2026
+
+Local branch `hassan/storefront-polish` based on `0b80f20`. The older ticket table below is historical. Homepage artwork, grouped menus, cart and checkout are in the base checkout. This update adds redesigned navigation, menu cards, dish details and checkout, Lockport weekday hours, ingredient search and dedicated Specials and Catering views. Current offers and catering options remain on the restaurant’s website.
+
+Use `npm run demo` for a local, synthetic checkout. A browser test with Jalapeno Fiery Tikka and Cheesy Garlic Breadsticks returned a demo receipt for Rs. 2,250. No order was stored. Use `npm run dev` for Safeer’s service. Live integration, approved US menu data, confirmation of hours and artwork, and owner approval remain pending. Admin stays deferred.
+
 ## 1. Project information
 
 | | |

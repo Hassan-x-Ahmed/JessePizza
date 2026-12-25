@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 
 // Returns the id of the section crossing the middle of the viewport, or null.
 // Pass an array defined outside the component so it does not change.
-export function useActiveSection(ids) {
+export function useActiveSection(ids, page) {
   const [active, setActive] = useState(null)
 
   useEffect(() => {
@@ -15,9 +15,9 @@ export function useActiveSection(ids) {
           if (entry.isIntersecting) visible.add(entry.target.id)
           else visible.delete(entry.target.id)
         }
-        setActive(ids.find((id) => visible.has(id)) ?? null)
+        setActive(ids.slice().reverse().find((id) => visible.has(id)) ?? null)
       },
-      { rootMargin: '-40% 0px -55% 0px' },
+      { rootMargin: '-90px 0px 0px 0px' },
     )
 
     for (const id of ids) {
@@ -25,7 +25,7 @@ export function useActiveSection(ids) {
       if (section) observer.observe(section)
     }
     return () => observer.disconnect()
-  }, [ids])
+  }, [ids, page])
 
   return active
 }

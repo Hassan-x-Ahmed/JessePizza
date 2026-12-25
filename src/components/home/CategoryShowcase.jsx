@@ -16,11 +16,11 @@ export default function CategoryShowcase({ onSelectCategory }) {
   const [listRef, listShown] = useReveal()
 
   return (
-    <section aria-labelledby="cooking-heading" className="mx-auto max-w-7xl px-3 pt-10 sm:px-6 sm:pt-14">
+    <section aria-labelledby="cooking-heading" className="mx-auto max-w-7xl px-5 pt-10 sm:px-10 sm:pt-12">
       <div ref={headingRef} data-reveal={headingShown ? 'shown' : 'hidden'}>
         <SectionHeading id="cooking-heading">What’s cooking?</SectionHeading>
       </div>
-      <ul ref={listRef} className="mt-6 grid grid-cols-3 gap-2 sm:mt-10 sm:gap-5 lg:gap-8">
+      <ul ref={listRef} className="mt-8 grid grid-cols-3 gap-4 sm:mt-10 sm:gap-8 lg:gap-12">
         {categories.map((category, index) => (
           <CategoryCard
             key={category.title}

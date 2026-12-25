@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react'
 import { navLinks, restaurant } from '../../config/restaurant.js'
+import { useLocalHours } from '../../hooks/useLocalHours.js'
 import { useActiveSection } from '../../hooks/useActiveSection.js'
 import { useScrollCompact } from '../../hooks/useScrollCompact.js'
 import { MenuIcon, PhoneIcon, PinIcon } from '../common/icons.jsx'
@@ -16,7 +17,7 @@ function NavLinks({ links, activeId }) {
       <a
         href={link.href}
         aria-current={link.href === `#${activeId}` ? 'location' : undefined}
-        className="nav-link inline-flex min-h-11 items-center font-display text-[clamp(1.15rem,-0.4rem+2.4vw,2rem)] font-bold text-forest hover:text-accent aria-[current]:text-accent"
+        className="nav-link inline-flex min-h-11 items-center font-display text-[clamp(1.15rem,1.8vw,1.625rem)] font-bold text-forest hover:text-accent aria-[current]:text-accent"
       >
         {link.label}
       </a>
@@ -24,9 +25,11 @@ function NavLinks({ links, activeId }) {
   ))
 }
 
-export default function Navbar() {
+export default function Navbar({ page }) {
+  const today = useLocalHours()
   const compact = useScrollCompact()
-  const activeId = useActiveSection(sectionIds)
+  const section = useActiveSection(sectionIds, page)
+  const activeId = section || page
   const [menuOpen, setMenuOpen] = useState(false)
   const menuButtonRef = useRef(null)
   const closeMenu = useCallback(() => setMenuOpen(false), [])
@@ -40,8 +43,14 @@ export default function Navbar() {
         className={`site-header__panel fixed inset-x-0 top-0 z-40 bg-paper ${compact ? 'shadow-md shadow-ink/10' : ''}`}
       >
         <div className="site-header__strip bg-forest text-paper">
-          <div className="mx-auto flex h-[var(--strip-full)] max-w-[96rem] items-center justify-between px-3 font-display text-[0.7rem] font-bold tracking-wider uppercase sm:px-5 sm:text-sm lg:px-6 lg:text-lg">
-            <span>{restaurant.location}</span>
+          <div className="mx-auto flex h-[var(--strip-full)] max-w-[96rem] items-center justify-between px-4 font-sans text-xs font-bold tracking-wider uppercase sm:px-6 sm:text-sm lg:px-12">
+            <a href="#visit" className="flex items-center gap-1.5 hover:underline">
+              <PinIcon className="size-4" />
+              {restaurant.location}
+              <span className="hidden border-l border-paper/40 pl-4 ml-2 tracking-normal normal-case xl:inline">
+                Regular hours today {today.time}
+              </span>
+            </a>
             <a
               href={restaurant.phone.href}
               className="relative inline-flex h-full items-center gap-1.5 tracking-normal hover:underline after:absolute after:-inset-x-2 after:top-1/2 after:h-11 after:-translate-y-1/2"

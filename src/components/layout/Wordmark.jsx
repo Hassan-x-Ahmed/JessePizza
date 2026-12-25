@@ -21,7 +21,7 @@ export default function Wordmark() {
       </span>
       <svg viewBox="0 0 300 30" className="mx-auto -mt-[0.16em] block h-[0.36em] w-[92%] text-accent" style={{ fontSize: 'var(--logo-size)' }}>
         <path
-          d="M4 27C62 10 170 1 297 5c-98 4-196 11-293 22z"
+          d="M5 25C69 -4 162 1 228 10C261 14 279 13 295 6C284 24 255 25 212 20C140 11 68 11 5 29Z"
           fill="currentColor"
           stroke="var(--color-paper)"
           strokeWidth="3"

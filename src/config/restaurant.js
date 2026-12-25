@@ -9,17 +9,18 @@ export const restaurant = {
   phone: { label: '(716) 438-3900', href: 'tel:+17164383900' },
   directionsUrl:
     'https://www.google.com/maps/dir/?api=1&destination=3986+Lockport+Olcott+Rd%2C+Lockport%2C+NY+14094',
-  // The restaurant's current pages, used until this site has its own.
+  // Owner-maintained sources for changing offers and catering details.
   links: {
     website: `${website}/`,
     menu: `${website}/menu`,
     specials: `${website}/services-3`,
     catering: `${website}/catering`,
   },
+  timeZone: 'America/New_York',
   hours: [
-    { days: 'Monday – Thursday', time: '11:00 am – 9:00 pm' },
-    { days: 'Friday – Saturday', time: '11:00 am – 10:00 pm' },
-    { days: 'Sunday', time: '11:00 am – 9:00 pm' },
+    { weekdays: ['Mon', 'Tue', 'Wed', 'Thu'], days: 'Monday – Thursday', time: '11:00 am – 9:00 pm' },
+    { weekdays: ['Fri', 'Sat'], days: 'Friday – Saturday', time: '11:00 am – 10:00 pm' },
+    { weekdays: ['Sun'], days: 'Sunday', time: '11:00 am – 9:00 pm' },
   ],
   hero: {
     title: 'Fresh from\nthe oven.',
@@ -34,7 +35,7 @@ export const restaurant = {
 // Main navigation, shared by the desktop bar and the mobile drawer.
 export const navLinks = [
   { label: 'Menu', href: '#menu' },
-  { label: 'Daily Specials', href: restaurant.links.specials },
-  { label: 'Catering', href: restaurant.links.catering },
+  { label: 'Daily Specials', href: '#specials' },
+  { label: 'Catering', href: '#catering' },
   { label: 'Visit Us', href: '#visit' },
 ]

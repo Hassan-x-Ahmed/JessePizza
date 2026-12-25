@@ -104,9 +104,9 @@
   @media (min-width: 64rem) {
     .site-header {
       --strip-full: 2.5rem;
-      --bar-full: 5.75rem;
-      --logo-size: clamp(3.4rem, -1rem + 7vw, 6rem);
-      --logo-top: calc(var(--strip-h) - 1.75rem);
+      --bar-full: clamp(4.75rem, 6vw, 5.75rem);
+      --logo-size: clamp(3.4rem, 5.5vw, 5.7rem);
+      --logo-top: calc(var(--strip-h) - 1.4rem);
     }
   }
 
@@ -156,7 +156,7 @@
 
   .site-header__logo {
     top: var(--logo-top);
-    transform: translateX(-50%) scale(var(--logo-scale));
+    transform: translateX(-50%) scale(var(--logo-scale)) rotate(-2deg);
     transform-origin: 50% 0;
     transition:
       top var(--header-speed) var(--ease-out-soft),
@@ -320,4 +320,111 @@
       padding-bottom: 5.5rem;
     }
   }
+}
+
+/* Keep the lifted slice clear of the text in both photo crops. */
+.skip-link {
+  position: fixed;
+  inset: .5rem auto auto .5rem;
+  z-index: 80;
+  background: var(--color-paper);
+  color: var(--color-forest);
+  padding: .75rem 1rem;
+  border-radius: .5rem;
+  transform: translateY(-150%);
+}
+.skip-link:focus { transform: none; }
+.site-header__strip a:focus-visible, footer a:focus-visible, .hero-actions a:focus-visible {
+  outline-color: var(--color-paper);
+}
+.oven-shade {
+  background: linear-gradient(180deg, #170903a8, #1d0b0775 46%, transparent 64%);
+}
+.hero-copy {
+  min-height: clamp(27rem, 119vw, 40rem);
+  padding: clamp(1.6rem, 7vw, 3rem) 5% 3rem;
+}
+.hero-copy h1 {
+  font-size: clamp(2.55rem, 12vw, 5.6rem);
+  letter-spacing: -.045em;
+  text-shadow: 0 3px 14px #1c08064d;
+}
+.hero-actions a {
+  justify-content: center;
+  font-size: clamp(.94rem, 4vw, 1.25rem);
+  gap: .42em;
+}
+.hero-actions a:first-child {
+  border-radius: 99rem;
+  padding-inline: clamp(.9rem, 4vw, 1.75rem);
+  box-shadow: 0 3px 0 #830d09;
+  background-color: #d01c13;
+}
+.hero-actions a:first-child:hover { background-color: var(--color-tomato); }
+.hero-actions a + a {
+  text-decoration-thickness: 1px;
+  text-shadow: 0 1px 5px #150800;
+}
+@media (width < 48rem) {
+  .hero-actions { margin-top: .9rem; }
+}
+@media (48rem <= width < 75rem) {
+  .pizza-hero .oven-shade { background: linear-gradient(90deg, #150800b3 0%, #1d090579 45%, transparent 75%); }
+  .pizza-hero .hero-actions a { font-size: 1rem; min-height: 3rem; }
+}
+#menu [role="group"] { scrollbar-width: thin; scrollbar-color: var(--color-rule) transparent; }
+#menu [role="group"] ul { padding-inline-end: 1rem; }
+#menu [role="group"] button:focus-visible { outline-offset: 1px; }
+@media (width < 23rem) {
+  .hero-actions { gap: .6rem; }
+  .hero-actions a { font-size: .88rem; }
+  .hero-copy .text-lead { font-size: 1rem; }
+}
+@media (min-width: 48rem) {
+  .hero-copy {
+    justify-content: center;
+    min-height: clamp(24rem, 38.5vw, 40rem);
+    padding: 3.4rem clamp(2.5rem, 6vw, 5.5rem) 4rem;
+  }
+  .oven-shade { background: linear-gradient(90deg,#150800ae 0%,#1d090552 37%,transparent 61%); }
+  .hero-copy h1 { font-size: clamp(3.5rem, 6.8vw, 7.25rem); }
+  .hero-actions a { min-height: 3.5rem; }
+}
+.category-link .text-card { font-size: clamp(1.08rem, 3.15vw, 2.65rem); }
+.category-link:hover .text-card { color: var(--color-accent); }
+#menu h3, .cart-sheet h3, .product-sheet h2, .menu-card {
+  overflow-wrap: anywhere;
+}
+.menu-card {
+  box-shadow: 0 3px 0 #64341c0a;
+  transition: border-color .2s, box-shadow .2s;
+}
+.menu-card:has(.dish-action:enabled):hover {
+  box-shadow: 0 8px 22px #64341c14;
+  border-color: #cbb79b;
+}
+.dish-action:enabled { cursor: pointer; }
+.dish-action:focus-visible { outline: none; }
+.dish-action:focus-visible::after { outline: 3px solid var(--color-forest); outline-offset: 2px; }
+button:enabled { cursor: pointer; }
+.product-backdrop { backdrop-filter: blur(5px); }
+.product-sheet button[type="submit"], button[aria-describedby$="checkout-note"] { border-radius: .85rem; }
+@media (min-width: 48rem) {
+  .product-sheet[data-simple="true"] {
+    height: min(28rem, 90dvh);
+    max-width: 55rem;
+  }
+}
+@media (width < 48rem) {
+  .product-sheet[data-simple="true"] {
+    align-self: end;
+    height: auto;
+    max-height: 94dvh;
+    border-radius: 1.5rem 1.5rem 0 0;
+  }
+  .product-sheet[data-simple="true"] > div:first-of-type { flex: 1 1 auto; }
+  .product-sheet[data-simple="true"] .dish-photo { max-height: 32dvh; }
+}
+@media (width < 64rem) {
+  html:has([data-cart-bar]) { scroll-padding-bottom: 5.5rem; }
 }

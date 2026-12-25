@@ -6,7 +6,7 @@ export default function SectionHeading({ id, children }) {
     <div className="flex items-center justify-center gap-2 sm:gap-5">
       <svg
         viewBox="0 0 40 40"
-        className="size-6 shrink-0 text-basil sm:size-14 lg:size-20"
+        className="size-6 shrink-0 text-basil sm:size-11 lg:size-16"
         aria-hidden="true"
         fill="none"
         stroke="currentColor"
@@ -26,7 +26,7 @@ export default function SectionHeading({ id, children }) {
         alt=""
         width="120"
         height="100"
-        className="h-auto w-8 shrink-0 sm:w-24 lg:w-32"
+        className="h-auto w-8 shrink-0 sm:w-20 lg:w-24"
       />
     </div>
   )

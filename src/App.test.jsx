@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import App from './App.jsx'
 import HeroBanner from './components/home/HeroBanner.jsx'
@@ -30,17 +30,37 @@ describe('Navigation', () => {
     const nav = within(screen.getByRole('navigation', { name: 'Main' }))
 
     expect(nav.getByRole('link', { name: 'Menu' }).getAttribute('href')).toBe('#menu')
-    expect(nav.getByRole('link', { name: 'Daily Specials' }).getAttribute('href')).toBe(restaurant.links.specials)
-    expect(nav.getByRole('link', { name: 'Catering' }).getAttribute('href')).toBe(restaurant.links.catering)
+    expect(nav.getByRole('link', { name: 'Daily Specials' }).getAttribute('href')).toBe('#specials')
+    expect(nav.getByRole('link', { name: 'Catering' }).getAttribute('href')).toBe('#catering')
     expect(nav.getByRole('link', { name: 'Visit Us' }).getAttribute('href')).toBe('#visit')
   })
 
-  it('points every in-page link at a section that exists', () => {
+  it('resolves every internal link to an anchor or a dedicated page', () => {
     const { container } = render(<App />)
     const hashes = [...container.querySelectorAll('a[href^="#"]')].map((link) => link.getAttribute('href'))
 
     expect(hashes.length).toBeGreaterThan(0)
-    for (const hash of hashes) expect(document.querySelector(hash), hash).not.toBeNull()
+    for (const hash of hashes) {
+      if (hash !== '#specials' && hash !== '#catering') expect(document.querySelector(hash), hash).not.toBeNull()
+    }
+  })
+
+  it.each([
+    ['specials', 'Daily specials', 'See current specials'],
+    ['catering', 'Catering', 'See catering menu'],
+  ])('supports direct navigation and return from %s', (page, heading, action) => {
+    const navigate = (hash) => act(() => {
+      window.history.replaceState({}, '', '#' + hash)
+      window.dispatchEvent(new Event('hashchange'))
+    })
+    navigate(page)
+    render(<App />)
+    expect(screen.getByRole('heading', { level: 1, name: heading })).toBeTruthy()
+    expect(screen.getByRole('link', { name: action }).getAttribute('href')).toBe(restaurant.links[page])
+    expect(screen.getByRole('link', { name: 'Browse the menu' }).getAttribute('href')).toBe('#menu')
+    navigate('menu')
+    expect(screen.getByRole('heading', { name: 'Our menu' })).toBeTruthy()
+    navigate('top')
   })
 
   it('makes the wordmark a link back to the top', () => {
@@ -140,12 +160,12 @@ describe('Homepage sections', () => {
     }
   })
 
-  it('links the promotional cards to the restaurant pages', () => {
+  it('links the promotional cards to the local information pages', () => {
     render(<App />)
     const promos = within(screen.getByRole('region', { name: 'Specials and catering' }))
 
-    expect(promos.getByRole('link', { name: /Daily specials/ }).getAttribute('href')).toBe(restaurant.links.specials)
-    expect(promos.getByRole('link', { name: /Catering/ }).getAttribute('href')).toBe(restaurant.links.catering)
+    expect(promos.getByRole('link', { name: /Daily specials/ }).getAttribute('href')).toBe('#specials')
+    expect(promos.getByRole('link', { name: /Catering/ }).getAttribute('href')).toBe('#catering')
   })
 
   it('keeps the concept disclosure visible', () => {

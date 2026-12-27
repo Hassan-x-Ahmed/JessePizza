@@ -12,6 +12,7 @@ export default defineConfig(({ mode, command, isPreview }) => {
   return {
     plugins: [react(), tailwindcss(), demo && demoPlugin()],
     test: {
+      include: ['{src,dev}/**/*.test.{js,jsx}'],
       environment: 'jsdom',
       setupFiles: './src/test-setup.js',
     },

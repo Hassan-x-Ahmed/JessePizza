@@ -33,7 +33,7 @@ export default function MenuSection({ filter, onFilterChange }) {
 
   // Re-check the order whenever fresh menu data arrives (prices, sold out).
   useEffect(() => {
-    if (status === 'ready') sync(dishes)
+    if (status === 'ready' || status === 'empty') sync(dishes)
   }, [status, dishes, sync])
 
   // Product dialog: { dishId } to add a dish, or { dishId, line } to edit a cart line.
@@ -134,7 +134,7 @@ export default function MenuSection({ filter, onFilterChange }) {
       )}
 
       {status === 'ready' && (
-        <div className="sticky top-[4.1875rem] z-10 mt-6 border-b border-rule bg-paper pt-2 lg:top-[4.6875rem]">
+        <div className="menu-filters sticky z-10 mt-6 border-b border-rule bg-paper pt-2">
           <CategoryFilter categories={groups.map((group) => group.name)} active={current} onSelect={selectCategory} />
         </div>
       )}

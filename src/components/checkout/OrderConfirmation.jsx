@@ -19,7 +19,7 @@ export default function OrderConfirmation({ receipt, onBackToMenu }) {
         <div className="rounded-t-xl border-x border-t border-rule bg-paper-light px-6 pt-6 pb-5 shadow-sm">
           <p className="font-script text-3xl text-accent">Thank you!</p>
           <h3 ref={headingRef} tabIndex={-1} className="mt-1 font-display-tight text-5xl font-black text-ink focus:outline-none">
-            {demo ? 'Demo' : 'Order'} #{receipt.orderId}
+            {demo ? `Demo #${receipt.orderId}` : `Order #${receipt.orderId} placed!`}
           </h3>
           <ScribbleUnderline className="mt-1 h-3 w-44 text-forest" />
           <p className="mt-3 text-ink/80 [overflow-wrap:anywhere]">

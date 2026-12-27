@@ -1,5 +1,7 @@
 import { formatPrice } from '../../utils/money.js'
 import ArtImage from '../common/ArtImage.jsx'
+import { useCart } from '../../hooks/useCart.js'
+import { buildSelectedItem, initialSelection, isCustomizable } from '../../utils/customize.js'
 
 // One dish. Phones: compact row with a thumbnail. Wider screens: photo card.
 // The pill button opens the product customization dialog.
@@ -16,7 +18,9 @@ function displayPrice(dish) {
 }
 
 export default function DishCard({ dish, index = 0, onChoose, inOrder = false }) {
+  const cart = useCart()
   const soldOut = !dish.available
+  const quickAdd = !soldOut && !isCustomizable(dish)
 
   return (
     <article
@@ -51,14 +55,23 @@ export default function DishCard({ dish, index = 0, onChoose, inOrder = false })
               disabled={soldOut}
               aria-label={soldOut ? dish.name + ' is sold out' : actionLabel(dish) + ': ' + dish.name}
               onClick={() => onChoose(dish)}
-              className="dish-action inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-accent font-bold text-paper transition-colors after:absolute after:inset-0 after:rounded-2xl group-hover:bg-tomato disabled:bg-rule disabled:text-ink/70 sm:px-4"
+              className="dish-action inline-flex min-h-11 items-center font-bold text-forest underline underline-offset-4 after:absolute after:inset-0 after:rounded-2xl hover:text-tomato disabled:text-ink/70 disabled:no-underline"
             >
-              <span className="hidden sm:inline">{soldOut ? 'Sold out' : actionLabel(dish)}</span>
-              <span aria-hidden="true" className="text-2xl leading-none">{soldOut ? '–' : inOrder ? '✓' : '+'}</span>
+              <span className="text-sm">{soldOut ? 'Sold out' : actionLabel(dish)}</span>
             </button>
           )}
         </div>
-        {inOrder && <span className="mt-1 text-sm font-bold text-basil">✓ In your order</span>}
+        {quickAdd && (
+          <button
+            type="button"
+            disabled={inOrder}
+            aria-label={(inOrder ? 'Added: ' : 'Add to order: ') + dish.name}
+            onClick={() => cart.add(dish, buildSelectedItem(dish, initialSelection(dish)))}
+            className="relative mt-2 min-h-11 rounded-full bg-accent px-3 text-sm font-bold text-white hover:bg-tomato disabled:cursor-default disabled:bg-forest/10 disabled:text-forest"
+          >
+            {inOrder ? '✓ In your order' : '+ Add to order'}
+          </button>
+        )}
       </div>
     </article>
   )

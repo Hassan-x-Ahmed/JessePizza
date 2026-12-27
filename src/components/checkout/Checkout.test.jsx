@@ -102,8 +102,8 @@ describe('checkout', () => {
     })
 
     await act(async () => resolveOrder(new Response(JSON.stringify({ orderId: 42, message: 'Order #42 placed!', total_amount: 1900 }), { status: 201 })))
-    expect(screen.getByRole('heading', { name: 'Order #42' })).toBeTruthy()
-    expect(document.activeElement.textContent).toBe('Order #42')
+    expect(screen.getByRole('heading', { name: 'Order #42 placed!' })).toBeTruthy()
+    expect(document.activeElement.textContent).toBe('Order #42 placed!')
     expect(within(checkout()).getByText(/Test Customer, your order has been recorded/)).toBeTruthy()
     expect(within(panel()).getByText('Your order is empty.')).toBeTruthy()
 

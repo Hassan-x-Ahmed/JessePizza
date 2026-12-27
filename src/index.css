@@ -35,7 +35,11 @@
 
 @layer base {
   html {
-    scroll-padding-top: 5rem;
+    --strip-full: 1.75rem;
+    --pinned-strip: 0rem;
+    @media (min-width: 40rem) { --strip-full: 2rem; }
+    @media (min-width: 64rem) { --strip-full: 2.5rem; }
+    scroll-padding-top: calc(5rem + var(--pinned-strip));
   }
 
   body {
@@ -79,7 +83,6 @@
      jumping when it compacts. The logo is positioned against the whole header
      so it can rise into the green strip. */
   .site-header {
-    --strip-full: 1.75rem;
     --bar-full: 4.5rem;
     --rule-h: 0.4375rem;
     --strip-h: var(--strip-full);
@@ -94,7 +97,6 @@
   /* Tablets have room for a small overlap into the strip. */
   @media (min-width: 40rem) {
     .site-header {
-      --strip-full: 2rem;
       --bar-full: 5rem;
       --logo-top: calc(var(--strip-h) - 0.75rem);
     }
@@ -103,7 +105,6 @@
   /* Desktop, from menu-desktop.png: about 28px of overlap. */
   @media (min-width: 64rem) {
     .site-header {
-      --strip-full: 2.5rem;
       --bar-full: clamp(4.75rem, 6vw, 5.75rem);
       --logo-size: clamp(3.4rem, 5.5vw, 5.7rem);
       --logo-top: calc(var(--strip-h) - 1.4rem);
@@ -111,7 +112,7 @@
   }
 
   .site-header[data-compact='true'] {
-    --strip-h: 0rem;
+    --strip-h: var(--pinned-strip);
     --bar-h: 3.75rem;
     --logo-top: calc(var(--strip-full) + 0.15rem);
     --logo-scale: 0.85;
@@ -144,9 +145,16 @@
   }
 
   /* Off screen when compact: also remove it from keyboard focus. */
-  .site-header[data-compact='true'] .site-header__strip {
+  .site-header[data-compact='true'][data-admin='false'] .site-header__strip {
     visibility: hidden;
     transition: visibility 0s var(--header-speed);
+  }
+
+  /* Admin ka button scroll ke baad bhi nazar aana chahiye. */
+  html:has(.site-header[data-admin='true']) { --pinned-strip: var(--strip-full); }
+  .menu-filters {
+    top: calc(4.1875rem + var(--pinned-strip));
+    @media (min-width: 64rem) { top: calc(4.6875rem + var(--pinned-strip)); }
   }
 
   .site-header__bar {

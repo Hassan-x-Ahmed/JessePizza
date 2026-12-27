@@ -12,7 +12,7 @@ Hassan's storefront and Nida's adapted [admin components](https://github.com/Sye
 4. Run `npm start --prefix server` in one terminal. If Safeer's current API is already running on port 4000, use it instead. Check [health](http://localhost:4000/api/health) and [menu](http://localhost:4000/api/menu).
 5. Run `npm run dev` in a second terminal and open the Vite URL. Use **Admin** in the green strip and **Back to shop** to switch views. The cart stays in memory and the menu reloads.
 
-**Local use only.** The classroom API has no admin authentication. Keep it private. The Admin button is hidden in the sample preview and production build. Hiding a button does not secure the API.
+**Local use only.** The classroom API has no admin authentication. Keep it private. The Admin button is hidden in the production build. Hiding a button does not secure the API.
 
 For the class demo, add a dish, check it in the shop, edit its price, mark it sold out and then delete it. Dishes referenced by orders are protected from deletion. Place a test order for another dish, verify the saved rows in MySQL and check **Orders** for the same number and total. Click its status to switch between pending and delivered.
 
@@ -22,7 +22,7 @@ Run `npm test` and `npm test --prefix server` for automated checks. They use sim
 
 From the project root, install dependencies with `npm ci` once. Run `npm run demo` and open the local URL Vite prints (normally http://127.0.0.1:5182/).
 
-The development preview uses eight sample dishes with PKR prices. Use a sample name to test checkout. It returns a temporary receipt and stores no orders. The page also contains real telephone and external restaurant links. Stop the preview with Ctrl+C.
+Open [Admin](http://127.0.0.1:5182/#admin) or [the menu](http://127.0.0.1:5182/#menu). The preview starts with eight dishes and three sample orders. Edit a dish, switch back to the shop, and place an order with a sample name. Check Admin → Orders for the new receipt. Both views use temporary data in the Vite process. Restarting the preview resets everything. No database or Express server is required. Phone and restaurant links are real. Stop the preview with Ctrl+C.
 
 For the real API, use `npm run dev`. This never falls back to sample data. Keep the preview separate from live verification.
 

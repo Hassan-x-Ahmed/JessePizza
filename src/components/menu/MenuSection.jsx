@@ -129,7 +129,7 @@ export default function MenuSection({ filter, onFilterChange }) {
 
       {demo && (
         <p className="mt-4 text-sm font-medium text-ink/75">
-          <strong>Sample menu</strong> · Prices in Pakistani rupees. Checkout runs locally and sends no orders.
+          <strong>Sample menu</strong> · Prices in Pakistani rupees. Orders go only to the local admin preview.
         </p>
       )}
 

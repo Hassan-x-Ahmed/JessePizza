@@ -157,7 +157,7 @@ export default function CheckoutDialog({ onClose, onBackToMenu, onMenu }) {
 
               <p className="mt-3 rounded-xl border-l-4 border-forest bg-forest/5 px-4 py-3 text-sm text-ink/80">
                 {demo ? (
-                  <><strong>Demo checkout.</strong> Use a sample name. Nothing is saved or sent to the restaurant.</>
+                  <><strong>Demo checkout.</strong> Use a sample name. Only the local admin preview will see this order.</>
                 ) : (
                   <><strong>Concept preview.</strong> Test orders are not sent to the restaurant.</>
                 )}

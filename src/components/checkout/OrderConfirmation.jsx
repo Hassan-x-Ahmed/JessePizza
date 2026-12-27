@@ -60,7 +60,7 @@ export default function OrderConfirmation({ receipt, onBackToMenu }) {
         <div className="receipt-edge" aria-hidden="true" />
 
         <p className="mt-5 text-sm text-ink/70">
-          {demo ? 'Demo only. Nothing was saved or sent to the restaurant.' : 'This is a test order. It was not sent to the restaurant.'}
+          {demo ? 'See this order in Admin → Orders until the preview restarts.' : 'This is a test order. It was not sent to the restaurant.'}
         </p>
         <button
           type="button"

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { getJson, sendJson } from '../../api/http.js'
 import { fetchMenu } from '../../api/menu.js'
 import { restaurant } from '../../config/restaurant.js'
+import { demo } from '../../config/ordering.js'
 import { formatPrice, toMinorUnits } from '../../utils/money.js'
 import CheckerDivider from '../common/CheckerDivider.jsx'
 import AddDishForm from './AddDishForm.jsx'
@@ -33,7 +34,8 @@ export default function AdminDashboard({ onBack }) {
       } catch {
         if (controller.signal.aborted) return
         setDishes(null)
-        setError('Could not load the dashboard. Check Express and MySQL, then refresh.')
+        setError(demo ? 'Could not load the preview. Restart npm run demo and refresh.' :
+          'Could not load the dashboard. Check Express and MySQL, then refresh.')
       } finally {
         if (!controller.signal.aborted) setLoading(false)
       }
@@ -96,6 +98,11 @@ export default function AdminDashboard({ onBack }) {
             </div>
           </header>
           <main className="mt-6 grid min-w-0 gap-5">
+            {demo && (
+              <p className="border-l-4 border-forest pl-3 text-sm text-forest">
+                <strong>Local demo.</strong> Changes appear in the shop and reset when you restart the preview.
+              </p>
+            )}
             {error && <p role="alert" className="sticky top-2 z-10 rounded-xl border border-red-200 bg-red-50 p-4 text-tomato">{error}</p>}
             {loading ? <p role="status">Loading menu and orders…</p> : dishes && (
               <>

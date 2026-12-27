@@ -45,7 +45,6 @@ export default function Footer() {
       <div className="border-t border-paper/20">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 text-sm text-paper/80 sm:flex-row sm:justify-between sm:px-6">
           <p>Concept preview. This is not the official website of {restaurant.name}.</p>
-          <p>Admin · Coming soon</p>
         </div>
       </div>
     </footer>

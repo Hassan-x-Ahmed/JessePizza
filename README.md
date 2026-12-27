@@ -2,6 +2,22 @@
 
 Concept website for Jessie's Pizza, Lockport, NY. It is not the restaurant's official site and has not been approved for publication.
 
+## Run both portals locally
+
+Hassan's storefront and Nida's adapted [admin components](https://github.com/Syedsafeeruddin/pizza-foodhub-app/tree/4c09614d3589be3e4aa1cd1013e4a48d96c78fbf/client/src/components/admin) share one React app. The `server` and `database` folders are a snapshot of [Safeer's project](https://github.com/Syedsafeeruddin/pizza-foodhub-app/tree/4c09614d3589be3e4aa1cd1013e4a48d96c78fbf). Changes in that repository do not automatically update this copy.
+
+1. Install the frontend with `npm ci` and the server with `npm ci --prefix server` from this folder.
+2. Start MySQL. Use an existing development database called `foodhub`. Only on a fresh, disposable MySQL instance, import `database/database.sql` to create it. The script **drops existing tables**.
+3. If `server/.env` is missing, copy `server/.env.example` to `server/.env` and set your local MySQL credentials. Do not put them in the React environment.
+4. Run `npm start --prefix server` in one terminal. If Safeer's current API is already running on port 4000, use it instead. Check [health](http://localhost:4000/api/health) and [menu](http://localhost:4000/api/menu).
+5. Run `npm run dev` in a second terminal and open the Vite URL. Use **Admin** in the green strip and **Back to shop** to switch views. The cart stays in memory and the menu reloads.
+
+**Local use only.** The classroom API has no admin authentication. Keep it private. The Admin button is hidden in the sample preview and production build. Hiding a button does not secure the API.
+
+For the class demo, add a dish, check it in the shop, edit its price, mark it sold out and then delete it. Dishes referenced by orders are protected from deletion. Place a test order for another dish, verify the saved rows in MySQL and check **Orders** for the same number and total. Click its status to switch between pending and delivered.
+
+Run `npm test` and `npm test --prefix server` for automated checks. They use simulated responses and database connections.
+
 ## Preview without MySQL
 
 From the project root, install dependencies with `npm ci` once. Run `npm run demo` and open the local URL Vite prints (normally http://127.0.0.1:5182/).

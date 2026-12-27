@@ -173,11 +173,9 @@ describe('Homepage sections', () => {
     expect(screen.getAllByText(/not the official/).length).toBeGreaterThanOrEqual(2)
   })
 
-  it('shows the admin notice as plain text, not a link or button', () => {
+  it('shows the local admin switch and the live cart badge', () => {
     render(<App />)
-    const notice = screen.getByText('Admin · Coming soon')
-    expect(notice.closest('a, button')).toBeNull()
-    expect(screen.queryByRole('link', { name: /admin/i })).toBeNull()
-    expect(screen.queryByRole('button', { name: /admin/i })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Admin' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: /Cart, 0 items/ })).toBeTruthy()
   })
 })

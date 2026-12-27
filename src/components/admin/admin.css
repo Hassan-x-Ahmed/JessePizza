@@ -1,0 +1,46 @@
+@reference "../../index.css";
+
+.admin {
+  & .sheet, & dl > div {
+    @apply min-w-0 rounded-2xl border border-rule p-4 shadow-sm sm:p-6;
+  }
+
+  & .sheet, & dl > div:not(:last-child) { @apply bg-paper-light; }
+  & dt { @apply text-xs font-bold tracking-wider uppercase; }
+  & dd { @apply mt-2 font-display-tight text-2xl font-black tabular-nums lg:text-3xl; overflow-wrap: anywhere; }
+  & h2 { @apply mb-4 font-display-tight text-2xl font-extrabold text-forest; }
+  & label { @apply min-w-0 text-sm font-bold; }
+  & input, & select {
+    @apply mt-1 block min-h-11 w-full rounded-lg border border-rule bg-white px-3 text-base font-normal;
+  }
+  & button { @apply min-h-11 font-bold transition-colors disabled:cursor-wait disabled:opacity-60; }
+  & .primary { @apply rounded-lg bg-accent px-4 text-white hover:bg-tomato; }
+  & .secondary { @apply rounded-lg border border-rule px-4 text-forest hover:bg-forest/10; }
+  & nav button:focus-visible { outline-color: var(--color-paper); }
+  & table { @apply w-full text-left text-sm tabular-nums; }
+  & thead { @apply bg-paper text-xs tracking-wider text-basil uppercase; }
+  & td, & th { @apply p-3; overflow-wrap: anywhere; }
+  & tbody tr { @apply border-t border-rule; }
+  & small { @apply block text-sm font-normal text-ink/70; }
+  & .actions button { @apply px-2 underline-offset-4 hover:underline; }
+  & .edit-cell label { @apply max-w-36; }
+  & .positive, & .pending, & .negative { @apply inline-block rounded-full px-3 py-1 text-xs font-bold whitespace-nowrap; }
+  & .positive { @apply bg-green-100 text-forest; }
+  & .pending { @apply bg-amber-100 text-amber-950; }
+  & .negative { @apply bg-red-100 text-tomato; }
+
+  @media (width < 64rem) {
+    & table, & tbody { display: block; }
+    & thead { @apply sr-only; }
+    & tbody tr { @apply grid grid-cols-2 items-center gap-2 py-3; }
+    & th, & td { @apply p-0; }
+    & tbody th, & .edit-cell, & .actions { @apply col-span-2; }
+    & td:nth-child(3) { @apply text-right; }
+    & td:last-child:not(.actions, .edit-cell) { @apply col-span-2; }
+  }
+
+  @media (width < 40rem) {
+    & dl > div { @apply flex items-center justify-between gap-2 py-3; }
+    & dd { @apply mt-0 text-xl; }
+  }
+}

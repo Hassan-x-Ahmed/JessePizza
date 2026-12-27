@@ -53,8 +53,12 @@ export async function getJson(path, { signal } = {}) {
 
 // POST is never retried automatically: the order API has no duplicate protection.
 export function postJson(path, data, { signal } = {}) {
+  return sendJson(path, 'POST', data, signal)
+}
+
+export function sendJson(path, method, data, signal) {
   return request(path, {
-    method: 'POST',
+    method,
     headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
     signal,

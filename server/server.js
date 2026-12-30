@@ -2,6 +2,8 @@ const express = require("express");
 const cors = require("cors");
 const { MAX_CENTS, positiveInt, priceCents, availability, parseDish, parseOrder } = require("./validation");
 
+const { verifyAdmin } = require("./passwords.cjs");
+const authorize = require("./adminAuth.cjs")((user, password) => verifyAdmin(app.locals.pool, user, password));
 const app = express();
 
 function reportError(operation, err) {
@@ -157,7 +159,15 @@ app.post("/api/orders", async (req, res) => {
     }
 });
 
-// POST /api/menu — Create a new dish in MySQL
+// Public menu and guest checkout are above this point.
+app.use("/api", async (req, res, next) => {
+    if (!/^\/(admin|menu|orders)(\/|$)/i.test(req.path)) return next();
+    res.set("Cache-Control", "no-store");
+    const result = await authorize(req.method, req.path, req.body, req.get("X-Admin-Token"));
+    if (result) return res.status(result[0]).json(result[1]);
+    next();
+});
+
 app.post("/api/menu", async (req, res) => {
     try {
         const dish = parseDish(req.body);

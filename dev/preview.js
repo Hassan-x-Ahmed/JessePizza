@@ -1,3 +1,4 @@
+import createAdminAuth from '../server/adminAuth.cjs'
 import dishes from './menu.json' with { type: 'json' }
 import validation from '../server/validation.js'
 
@@ -86,6 +87,7 @@ export default function demoPlugin() {
     config: () => ({ define: { 'import.meta.env.VITE_API_URL': JSON.stringify('/api') } }),
     configureServer(server) {
       const handle = createPreview()
+      const authorize = createAdminAuth((user, password) => user === 'admin' && password === 'demo')
       server.middlewares.use('/api', async (req, res) => {
         function send(status, body) {
           res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
@@ -98,7 +100,14 @@ export default function demoPlugin() {
             raw += chunk
             if (raw.length > 16384) return send(413, { error: 'Demo request is too large.' })
           }
-          send(...handle(req.method, req.url, raw ? JSON.parse(raw) : {}))
+          const body = raw ? JSON.parse(raw) : {}
+          const guest = (req.method === 'GET' && req.url === '/menu') ||
+            (req.method === 'POST' && req.url === '/orders')
+          if (!guest) {
+            const result = await authorize(req.method, req.url, body, req.headers['x-admin-token'])
+            if (result) return send(...result)
+          }
+          send(...handle(req.method, req.url, body))
         } catch {
           send(400, { error: 'Invalid demo request.' })
         }

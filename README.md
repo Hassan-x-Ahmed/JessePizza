@@ -14,9 +14,9 @@ Hassan's storefront and Nida's adapted [admin components](https://github.com/Sye
 
 ### Admin login
 
-With MySQL running and server/.env configured, run `npm run create-admin --prefix server` once from the project root. This requires permission to create the admins table and insert an account. It preserves existing records. Save the generated password privately when it appears. For another account, run `npm run create-admin --prefix server -- nida`. Existing usernames are never overwritten.
+With MySQL running and server/.env configured, run `npm run create-admin --prefix server` once from the project root. Press Enter for admin or choose another username. Enter a memorable passphrase of 15–256 characters twice. Nothing appears while you type passwords. The command needs MySQL permission to create the table, read accounts and insert records. It preserves dishes and orders. To change an existing password, run the same command, choose the same name, type y and enter the current password before choosing a new one. This also requires UPDATE permission.
 
-Restart Express and open Admin or #admin. Sign in with the username (default admin) and generated password. Express checks the salted scrypt hash from MySQL. Sessions last up to 30 minutes. Log out before leaving. Returning to the shop or refreshing also clears the browser login. Keep the API local or behind HTTPS. A classroom tunnel password is separate from the dashboard login.
+Restart Express and open Admin or #admin. Sign in with the username (default admin) and your chosen password. Express checks the salted scrypt hash from MySQL. Sessions last up to 30 minutes. Log out before leaving. Returning to the shop or refreshing also clears the browser login. Keep the API local or behind HTTPS. A classroom tunnel password is separate from the dashboard login.
 
 The offline npm run demo preview uses admin / demo with temporary data only. It cannot access MySQL.
 

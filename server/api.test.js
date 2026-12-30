@@ -2,11 +2,12 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const http = require("node:http");
 const { Duplex } = require("node:stream");
+const { hashPassword } = require("./passwords.cjs");
 const app = require("./server");
 
 // Feed a complete HTTP request through Node's parser and Express without a
 // listening port. Only the MySQL pool is replaced. No real data is touched.
-function request(pool, method, path, body) {
+function request(pool, method, path, body, token = "") {
     app.locals.pool = pool;
     const text = typeof body === "string" ? body : JSON.stringify(body) ?? "";
     const server = http.createServer(app);
@@ -26,7 +27,7 @@ function request(pool, method, path, body) {
         });
         server.emit("connection", socket);
         socket.push([
-            method + " " + path + " HTTP/1.1", "Host: localhost", "Connection: close",
+            method + " " + path + " HTTP/1.1", "Host: localhost", "X-Admin-Token: " + token, "Connection: close",
             "Content-Type: application/json", "Content-Length: " + Buffer.byteLength(text), "", text,
         ].join("\r\n"));
     });
@@ -139,6 +140,41 @@ test("an item insert failure rolls back and never exposes the error", async () =
     assert.deepEqual(pool.events, ["begin", ["Demo", 2250], "rollback", "release"]);
 });
 
+const salt = '1'.repeat(32);
+const storedHash = hashPassword('test-password', salt);
+const accounts = {
+    async execute(sql, args) {
+        assert.match(sql, /FROM admins WHERE username = \?/);
+        return [args[0] === 'admin' ? [{ salt, password_hash: (await storedHash).toString('hex') }] : []];
+    }
+};
+
+async function login() {
+    const result = await request(accounts, "POST", "/api/admin/login", { username: "admin", password: "test-password" });
+    assert.equal(result.status, 200);
+    return result.body.token;
+}
+
+let session;
+async function asAdmin(pool, method, path, body) {
+    session ||= await login();
+    return request(pool, method, path, body, session);
+}
+
+test("management requires a valid session and logout revokes it", async () => {
+    const pool = { query: async () => [[]] };
+    for (const [method, path] of [["GET", "orders"], ["PUT", "orders/1/status"],
+        ["POST", "menu"], ["PUT", "menu/1"], ["DELETE", "menu/1"]]) {
+        assert.equal((await request(pool, method, "/api/" + path, {})).status, 401);
+    }
+    assert.equal((await request(accounts, "POST", "/api/admin/login", { username: "admin", password: "wrong" })).status, 401);
+    assert.equal((await request(accounts, "POST", "/api/admin/login", { username: "missing", password: "test-password" })).status, 401);
+    const token = await login();
+    assert.equal((await request(pool, "GET", "/api/orders", undefined, token)).status, 200);
+    assert.equal((await request(pool, "POST", "/api/admin/logout", {}, token)).status, 200);
+    assert.equal((await request(pool, "GET", "/api/orders", undefined, token)).status, 401);
+});
+
 test("menu create and update normalize false flags and reject bad field values", async () => {
     for (const method of ["POST", "PUT"]) {
         const path = method === "POST" ? "/api/menu" : "/api/menu/4";
@@ -149,13 +185,13 @@ test("menu create and update normalize false flags and reject bad field values",
             return [{ insertId: 4 }];
         } };
         for (const flag of [false, "false", "0", 0]) {
-            const result = await request(pool, method, path, { ...row, is_available: flag });
+            const result = await asAdmin(pool, method, path, { ...row, is_available: flag });
             assert.equal(result.status, method === "POST" ? 201 : 200);
             assert.equal(writes.at(-1)[4], 0);
         }
         for (const invalid of [{ name: null }, { category: "X".repeat(61) }, { price: "1.234" },
             { price: true }, { description: "X".repeat(256) }, { is_available: "maybe" }]) {
-            assert.equal((await request(pool, method, path, { ...row, ...invalid })).status, 400);
+            assert.equal((await asAdmin(pool, method, path, { ...row, ...invalid })).status, 400);
         }
         assert.equal(writes.length, 4);
     }
@@ -163,13 +199,13 @@ test("menu create and update normalize false flags and reject bad field values",
 
 test("management routes preserve delete conflicts, order lists and allowed statuses", async () => {
     const referenced = { query: async () => { throw Object.assign(Error(), { code: "ER_ROW_IS_REFERENCED_2" }); } };
-    assert.equal((await request(referenced, "DELETE", "/api/menu/4")).status, 409);
+    assert.equal((await asAdmin(referenced, "DELETE", "/api/menu/4")).status, 409);
     const pool = { query: async () => [[]] };
-    assert.deepEqual((await request(pool, "GET", "/api/orders")).body, []);
+    assert.deepEqual((await asAdmin(pool, "GET", "/api/orders")).body, []);
     const route = "/api/orders/42/status";
-    assert.equal((await request(pool, "PUT", route, { status: ["pending"] })).status, 400);
+    assert.equal((await asAdmin(pool, "PUT", route, { status: ["pending"] })).status, 400);
     const stub = { query: async sql => sql.startsWith("UPDATE") ? [{ affectedRows: 1 }] : [[{ status: "delivered" }]] };
-    assert.equal((await request(stub, "PUT", route, { status: "delivered" })).body.status, "delivered");
+    assert.equal((await asAdmin(stub, "PUT", route, { status: "delivered" })).body.status, "delivered");
 });
 
 test("menu failures log connection codes without leaking the underlying error", async (t) => {

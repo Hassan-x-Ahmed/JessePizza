@@ -12,7 +12,13 @@ Hassan's storefront and Nida's adapted [admin components](https://github.com/Sye
 4. Run `npm start --prefix server` in one terminal. If Safeer's current API is already running on port 4000, use it instead. Check [health](http://localhost:4000/api/health) and [menu](http://localhost:4000/api/menu).
 5. Run `npm run dev` in a second terminal and open the Vite URL. Use **Admin** in the green strip and **Back to shop** to switch views. The cart stays in memory and the menu reloads.
 
-**Local use only.** The classroom API has no admin authentication. Keep it private. The Admin button is hidden in the production build. Hiding a button does not secure the API.
+### Admin login
+
+With MySQL running and server/.env configured, run `npm run create-admin --prefix server` once from the project root. This requires permission to create the admins table and insert an account. It preserves existing records. Save the generated password privately when it appears. For another account, run `npm run create-admin --prefix server -- nida`. Existing usernames are never overwritten.
+
+Restart Express and open Admin or #admin. Sign in with the username (default admin) and generated password. Express checks the salted scrypt hash from MySQL. Sessions last up to 30 minutes. Log out before leaving. Returning to the shop or refreshing also clears the browser login. Keep the API local or behind HTTPS. A classroom tunnel password is separate from the dashboard login.
+
+The offline npm run demo preview uses admin / demo with temporary data only. It cannot access MySQL.
 
 For the class demo, add a dish, check it in the shop, edit its price, mark it sold out and then delete it. Dishes referenced by orders are protected from deletion. Place a test order for another dish, verify the saved rows in MySQL and check **Orders** for the same number and total. Click its status to switch between pending and delivered.
 

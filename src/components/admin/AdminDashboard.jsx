@@ -5,13 +5,32 @@ import { restaurant } from '../../config/restaurant.js'
 import { demo } from '../../config/ordering.js'
 import { formatPrice, toMinorUnits } from '../../utils/money.js'
 import CheckerDivider from '../common/CheckerDivider.jsx'
+import AdminLogin from './AdminLogin.jsx'
 import AddDishForm from './AddDishForm.jsx'
 import MenuManageTable from './MenuManageTable.jsx'
 import OrdersList from './OrdersList.jsx'
 import './admin.css'
 
 // Nida ke dashboard aur customer menu ke liye aik hi API hai.
-export default function AdminDashboard({ onBack }) {
+export default function AdminPortal({ onBack }) {
+  // Token sirf React state mein hai. Refresh par dobara login karna hoga.
+  const [token, setToken] = useState('')
+
+  useEffect(() => {
+    if (!token) return
+    document.getElementById('admin-title')?.focus()
+    const timeout = setTimeout(() => setToken(''), 30 * 60 * 1000)
+    return () => {
+      clearTimeout(timeout)
+      sendJson('admin/logout', 'POST', {}, undefined, token).catch(() => {})
+    }
+  }, [token])
+
+  if (!token) return <AdminLogin onLogin={setToken} onBack={onBack} />
+  return <AdminDashboard token={token} onLogout={() => setToken('')} onBack={onBack} />
+}
+
+function AdminDashboard({ token, onLogout, onBack }) {
   const [section, setSection] = useState('Menu')
   const [dishes, setDishes] = useState(null)
   const [orders, setOrders] = useState([])
@@ -26,13 +45,14 @@ export default function AdminDashboard({ onBack }) {
 
     async function load() {
       try {
-        const [menu, rows] = await Promise.all([fetchMenu(options), getJson('orders', options)])
+        const [menu, rows] = await Promise.all([fetchMenu(options), getJson('orders', { ...options, token })])
         if (controller.signal.aborted) return
         if (menu.skipped || !Array.isArray(rows)) throw new Error('Invalid data')
         setDishes(menu.dishes)
         setOrders(rows)
-      } catch {
+      } catch (err) {
         if (controller.signal.aborted) return
+        if (err.status === 401) return onLogout()
         setDishes(null)
         setError(demo ? 'Could not load the preview. Restart npm run demo and refresh.' :
           'Could not load the dashboard. Check Express and MySQL, then refresh.')
@@ -43,7 +63,7 @@ export default function AdminDashboard({ onBack }) {
 
     load()
     return () => controller.abort()
-  }, [reload])
+  }, [reload, token, onLogout])
 
   function refresh() {
     setError('')
@@ -56,9 +76,10 @@ export default function AdminDashboard({ onBack }) {
     setSaving(true)
     setError('')
     try {
-      await sendJson(path, method, data)
+      await sendJson(path, method, data, undefined, token)
       refresh()
     } catch (err) {
+      if (err.status === 401) return onLogout()
       const rejected = err.status === 409 || err.status === 400
       setError(rejected ? err.message : 'Could not confirm this change. Refresh to check before trying again.')
     } finally {
@@ -92,7 +113,8 @@ export default function AdminDashboard({ onBack }) {
               <p className="text-xs font-bold tracking-widest text-tomato uppercase">Restaurant admin</p>
               <h1 id="admin-title" tabIndex={-1} className="mt-1 font-display-tight text-4xl font-black text-forest focus:outline-none">Dashboard</h1>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
+              <button className="secondary" disabled={saving} onClick={onLogout}>Log out</button>
               <button className="secondary" disabled={busy} onClick={refresh}>Refresh</button>
               <button className="primary" disabled={saving} onClick={onBack}>Back to shop</button>
             </div>

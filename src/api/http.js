@@ -46,8 +46,8 @@ async function request(path, init) {
   return { status: response.status, body }
 }
 
-export async function getJson(path, { signal } = {}) {
-  const { body } = await request(path, { headers: { Accept: 'application/json' }, signal })
+export async function getJson(path, { signal, token } = {}) {
+  const { body } = await request(path, { headers: { Accept: 'application/json', ...adminHeader(token) }, signal })
   return body
 }
 
@@ -56,10 +56,14 @@ export function postJson(path, data, { signal } = {}) {
   return sendJson(path, 'POST', data, signal)
 }
 
-export function sendJson(path, method, data, signal) {
+function adminHeader(token) {
+  return token ? { 'X-Admin-Token': token } : {}
+}
+
+export function sendJson(path, method, data, signal, token) {
   return request(path, {
     method,
-    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json', ...adminHeader(token) },
     body: JSON.stringify(data),
     signal,
   })

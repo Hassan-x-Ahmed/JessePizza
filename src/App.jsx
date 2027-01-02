@@ -7,16 +7,18 @@ import Navbar from './components/layout/Navbar.jsx'
 import HomePage from './pages/HomePage.jsx'
 import AdminDashboard from './components/admin/AdminDashboard.jsx'
 
+const showAdmin = import.meta.env.DEV || import.meta.env.MODE === 'classroom'
+
 function readPage() {
   const key = window.location.hash.slice(1)
-  if (import.meta.env.DEV && key === 'admin') return 'admin'
+  if (showAdmin && key === 'admin') return 'admin'
   return key === 'specials' || key === 'catering' ? key : null
 }
 
 export default function App() {
   const [page, setPage] = useState(readPage)
   const admin = page === 'admin'
-  // Login abhi nahi hai, is liye admin sirf local class project mein dikhate hain.
+  // Classroom access is protected by server/classroom.cjs.
   function switchPortal(hash) {
     window.history.replaceState(null, '', hash)
     setPage(readPage())
@@ -52,7 +54,7 @@ export default function App() {
         ) : (
           <>
             <a className="skip-link" href={page ? '#' + page : '#menu'}>{page ? 'Skip to content' : 'Skip to menu'}</a>
-            <Navbar page={page} onAdmin={import.meta.env.DEV ? () => switchPortal('#admin') : null} />
+            <Navbar page={page} onAdmin={showAdmin ? () => switchPortal('#admin') : null} />
             {page ? <RestaurantPage page={page} /> : <HomePage />}
             <Footer />
           </>
